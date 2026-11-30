@@ -1,22 +1,23 @@
 import type { MetadataRoute } from "next";
 import { CATEGORIES } from "@/lib/categories";
 import { loadSpecs } from "@/lib/load-specs";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://orbit.example.com";
+import { siteConfig } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const specs = loadSpecs();
 
   return [
-    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/components`, changeFrequency: "weekly", priority: 0.9 },
+    { url: siteConfig.url, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteConfig.url}/components`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteConfig.url}/collections` },
+    { url: `${siteConfig.url}/changelog` },
     ...CATEGORIES.map((c) => ({
-      url: `${SITE_URL}/docs/${c.slug}`,
+      url: `${siteConfig.url}/docs/${c.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
     ...specs.map((spec) => ({
-      url: `${SITE_URL}/docs/${spec.category}/${spec.slug}`,
+      url: `${siteConfig.url}/docs/${spec.category}/${spec.slug}`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),

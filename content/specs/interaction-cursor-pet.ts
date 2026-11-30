@@ -10,7 +10,7 @@ export const spec: MotionSpec = {
   triggerNote: "전역 pointermove로 눈동자가 커서를 향하고, 몸 전체가 커서 쪽으로 끌려가며 perspective 3D로 기운다. 커서가 멎으면 잠들고 말풍선이 유휴 문구로 바뀐다.",
   params: [
     { key: "character", label: "Character", control: "select", options: ["pip", "puff", "botty", "spook"], default: "puff" },
-    { key: "size", label: "Size", control: "slider", min: 60, max: 240, step: 4, default: 140, unit: "px" },
+    { key: "size", label: "Size", control: "slider", min: 60, max: 240, step: 4, default: 120, unit: "px" },
     { key: "autoColor", label: "Character Palette", control: "toggle", default: true },
     { key: "bodyColor", label: "Body Color", control: "color", default: "#6366f1" },
     { key: "followSpeed", label: "Follow Speed", control: "slider", min: 1, max: 10, step: 1, default: 6 },

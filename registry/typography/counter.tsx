@@ -21,8 +21,10 @@ export function CountUp({ from = 0, to, duration = 1.2, decimals = 0 }: CountUpP
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const reducedMotion = useReducedMotion();
 
+  const instant = reducedMotion || !(duration > 0 && Number.isFinite(duration));
+
   useEffect(() => {
-    if (reducedMotion || !inView) return;
+    if (instant || !inView) return;
 
     let raf: number;
     const start = performance.now();
@@ -36,9 +38,10 @@ export function CountUp({ from = 0, to, duration = 1.2, decimals = 0 }: CountUpP
     raf = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(raf);
-  }, [inView, reducedMotion, from, to, duration]);
+  }, [inView, instant, from, to, duration]);
 
   // reduced-motion에서는 애니메이션 상태와 무관하게 최종 값을 즉시 렌더
-  const shown = reducedMotion ? to : value;
-  return <span ref={ref}>{shown.toFixed(decimals)}</span>;
+  const shown = instant ? to : value;
+  const precision = Math.max(0, Math.min(100, Math.trunc(decimals)));
+  return <span ref={ref}>{shown.toFixed(precision)}</span>;
 }

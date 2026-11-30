@@ -60,12 +60,15 @@ export interface SwarmCursorProps {
 export function SwarmCursor({ color = "#ffffff", accentColor = "#ffffff", count = 10, size = 10, merge = 0.77, glow = 0.75, opacity = 1, spread = 100, separation = 0.15, speed = 2.5, wander = 0.25, trail = 0.75, scatterOnClick = true, enabled = true, children, className = "", style }: SwarmCursorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const propsRef = useRef({ color, accentColor, count, size, merge, glow, opacity, spread, separation, speed, wander, trail, scatterOnClick, enabled });
-  propsRef.current = { color, accentColor, count, size, merge, glow, opacity, spread, separation, wander, speed, trail, scatterOnClick, enabled };
+  useEffect(() => {
+    propsRef.current = { color, accentColor, count, size, merge, glow, opacity, spread, separation, wander, speed, trail, scatterOnClick, enabled };
+  }, [color, accentColor, count, size, merge, glow, opacity, spread, separation, wander, speed, trail, scatterOnClick, enabled]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const { color, accentColor, count, merge, glow, opacity } = propsRef.current;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const renderer = new Renderer({ alpha: true, dpr: Math.min(window.devicePixelRatio || 1, 1.75) });
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
@@ -90,12 +93,12 @@ export function SwarmCursor({ color = "#ffffff", accentColor = "#ffffff", count 
     const compositeProgram = new Program(gl, { vertex: screenVertex, fragment: compositeFragment, uniforms: { tField: { value: null }, uColor: { value: hexToRgb(color) }, uAccent: { value: hexToRgb(accentColor) }, uMerge: { value: merge }, uGlow: { value: glow }, uOpacity: { value: opacity } }, transparent: true, depthTest: false, depthWrite: false, cullFace: false });
     const compositeMesh = new Mesh(gl, { geometry: new Triangle(gl), program: compositeProgram });
 
-    let target: RenderTarget | null = null;
+    const target = new RenderTarget(gl, { width: 1, height: 1, depth: false });
     let width = 1, height = 1;
     const resize = () => {
       width = container.clientWidth || 1; height = container.clientHeight || 1;
       renderer.setSize(width, height); fieldProgram.uniforms.uRes.value = [width, height];
-      target = new RenderTarget(gl, { width: Math.max(1, gl.drawingBufferWidth), height: Math.max(1, gl.drawingBufferHeight), depth: false });
+      target.setSize(Math.max(1, gl.drawingBufferWidth), Math.max(1, gl.drawingBufferHeight));
     };
     const observer = new ResizeObserver(resize); observer.observe(container); resize();
 
@@ -112,7 +115,10 @@ export function SwarmCursor({ color = "#ffffff", accentColor = "#ffffff", count 
     const frame = (now: number) => {
       animationFrame = requestAnimationFrame(frame);
       const props = propsRef.current, dt = Math.min((now - previous) / 1000, 0.05); previous = now;
-      if (!props.enabled || reduceMotion || !target) { renderer.render({ scene: compositeMesh }); return; }
+      if (!props.enabled || motionPreference.matches) {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        return;
+      }
       const nextCount = Math.max(1, Math.min(MAX_PARTICLES, Math.round(props.count))), anchorX = cursor.active ? cursor.x : width / 2, anchorY = cursor.active ? cursor.y : height / 2;
       for (let particle = activeCount; particle < nextCount; particle++) spawn(particle, anchorX, anchorY);
       activeCount = nextCount; burst = Math.max(0, burst - dt / 0.5);

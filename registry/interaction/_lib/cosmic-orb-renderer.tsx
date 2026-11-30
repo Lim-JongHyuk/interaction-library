@@ -37,8 +37,10 @@ interface OrbProps {
     palette?: Palette;
     speed?: number;
     spin?: number;
+    starColor?: string;
     lens?: boolean;
     lensAmount?: number;
+    lensColor?: string;
     style?: CSSProperties;
 }
 
@@ -48,6 +50,8 @@ type OrbConfig = {
     c0: [number, number, number];
     c1: [number, number, number];
     c2: [number, number, number];
+    stars: [number, number, number];
+    lensColor: [number, number, number];
     speed: number;
     spin: number;
     audio: number;
@@ -165,6 +169,7 @@ vec4 starfield(vec3 n, float t) {
     vec3 tint = mix(vec3(1.0), hx < 0.33 ? vec3(0.85, 0.9, 1.0) : (hx < 0.66 ? vec3(1.0, 0.95, 0.85) : mix(vec3(1.0), uC1, 0.3)), 0.6);
     float bright = (s == 0 ? 1.7 : (s == 1 ? 0.9 : 0.5)) * (0.55 + 0.7 * sizeJit);
     float starFade = mix(s == 2 ? 0.14 : 0.45, 1.0, detail);
+    tint *= uStars;
     col += tint * star * bright * starFade;
     if (s == 0) {
       float big = smoothstep(1.2, 2.0, sizeJit);
@@ -288,6 +293,7 @@ varying vec2 vUV;
 uniform vec2 uRes;
 uniform vec3 uBg;
 uniform vec3 uAnchor, uC0, uC1, uC2;
+uniform vec3 uStars, uLensColor;
 uniform float uTime, uPhase;
 uniform float uAudio;
 uniform float uSpin;
@@ -316,7 +322,7 @@ void main() {
       float lobe = max(abs(a2.x * 0.766 + a2.y * 0.643), abs(a2.x * 0.766 - a2.y * 0.643));
       float glow = 0.65 * pow(clamp((lobe - 0.0707) / 1.3435, 0.0, 1.0), 2.4) * fall;
       glow += 1.02 * clamp(1.0 + (r - 1.0) / 0.15, 0.0, 1.0) * step(r, 1.0) * pow(lobe, 2.0);
-      col += vec3(0.25) * min(glow, 1.0);
+      col += uLensColor * 0.25 * min(glow, 1.0);
       gl_FragColor = vec4(col, 1.0);
       return;
     }
@@ -342,6 +348,8 @@ const UNIFORM_NAMES = [
     "uC0",
     "uC1",
     "uC2",
+    "uStars",
+    "uLensColor",
     "uTime",
     "uPhase",
     "uAudio",
@@ -358,8 +366,10 @@ export default function Orb(props: OrbProps) {
         palette = DEFAULTS.palette,
         speed = DEFAULTS.speed,
         spin = DEFAULTS.spin,
+        starColor = "#ffffff",
         lens = DEFAULTS.lens,
         lensAmount = DEFAULTS.lensAmount,
+        lensColor = "#ffffff",
         ...rest
     } = props;
 
@@ -367,6 +377,7 @@ export default function Orb(props: OrbProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const cfgRef = useRef<OrbConfig | null>(null);
+    const redraw = useRef<(() => void) | null>(null);
     useEffect(() => {
         cfgRef.current = {
             bg: toRGB(background),
@@ -374,6 +385,8 @@ export default function Orb(props: OrbProps) {
             c0: toRGB(palette?.colorA ?? DEFAULTS.palette.colorA),
             c1: toRGB(palette?.colorB ?? DEFAULTS.palette.colorB),
             c2: toRGB(palette?.colorC ?? DEFAULTS.palette.colorC),
+            stars: toRGB(starColor),
+            lensColor: toRGB(lensColor),
             speed: Math.max(0, speed) / 50,
             spin: Math.max(0, spin) / 50,
             audio: 0,
@@ -381,7 +394,8 @@ export default function Orb(props: OrbProps) {
             lens: lens ? (Math.max(0, lensAmount) / 100) * 0.2 : 0,
             phase: PHASE,
         };
-    }, [archetype, background, lens, lensAmount, palette, speed, spin]);
+        redraw.current?.();
+    }, [archetype, background, lens, lensAmount, lensColor, palette, speed, spin, starColor]);
 
     useEffect(() => {
         const wrap = wrapRef.current;
@@ -394,8 +408,10 @@ export default function Orb(props: OrbProps) {
             antialias: true,
         }) as WebGLRenderingContext | null;
         if (!gl) return;
+        const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
         let prog: WebGLProgram | null = null;
+        let buffer: WebGLBuffer | null = null;
         let u: Record<string, WebGLUniformLocation | null> = {};
         let ready = false;
 
@@ -421,8 +437,8 @@ export default function Orb(props: OrbProps) {
             for (const name of UNIFORM_NAMES)
                 u[name] = gl.getUniformLocation(p, name);
 
-            const buf = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            buffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
             gl.bufferData(
                 gl.ARRAY_BUFFER,
                 new Float32Array([
@@ -443,7 +459,10 @@ export default function Orb(props: OrbProps) {
             e.preventDefault();
             ready = false;
         };
-        const onRestored = () => init();
+        const onRestored = () => {
+            init();
+            redraw.current?.();
+        };
         canvas.addEventListener("webglcontextlost", onLost);
         canvas.addEventListener("webglcontextrestored", onRestored);
         init();
@@ -458,6 +477,7 @@ export default function Orb(props: OrbProps) {
             if (canvas.width !== px || canvas.height !== px) {
                 canvas.width = px;
                 canvas.height = px;
+                redraw.current?.();
             }
         };
         const ro = new ResizeObserver(resize);
@@ -524,12 +544,12 @@ export default function Orb(props: OrbProps) {
         const start = performance.now();
         let raf = 0;
         const tick = () => {
-            raf = requestAnimationFrame(tick);
+            raf = motionPreference.matches ? 0 : requestAnimationFrame(tick);
             if (!ready || !prog) return;
             const cfg = cfgRef.current;
             if (!cfg) return;
-            const tNow = ((performance.now() - start) / 1000) * cfg.speed;
-            advance(tNow, cfg);
+            const tNow = motionPreference.matches ? 0 : ((performance.now() - start) / 1000) * cfg.speed;
+            if (!motionPreference.matches) advance(tNow, cfg);
 
             gl.useProgram(prog);
             gl.viewport(0, 0, canvas.width, canvas.height);
@@ -539,23 +559,34 @@ export default function Orb(props: OrbProps) {
             gl.uniform3f(u.uC0, cfg.c0[0], cfg.c0[1], cfg.c0[2]);
             gl.uniform3f(u.uC1, cfg.c1[0], cfg.c1[1], cfg.c1[2]);
             gl.uniform3f(u.uC2, cfg.c2[0], cfg.c2[1], cfg.c2[2]);
+            gl.uniform3fv(u.uStars, cfg.stars);
+            gl.uniform3fv(u.uLensColor, cfg.lensColor);
             gl.uniform1f(u.uTime, tNow);
             gl.uniform1f(u.uPhase, cfg.phase);
             gl.uniform1f(u.uArch, cfg.arch);
             gl.uniform1f(u.uLens, cfg.lens);
             gl.uniform1f(u.uAudio, body.audioSmooth);
-            gl.uniform1f(u.uSpin, body.spin);
+            gl.uniform1f(u.uSpin, motionPreference.matches ? 0 : body.spin);
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         };
-        raf = requestAnimationFrame(tick);
+        const scheduleDraw = () => {
+            if (!raf) raf = requestAnimationFrame(tick);
+        };
+        redraw.current = scheduleDraw;
+        motionPreference.addEventListener("change", scheduleDraw);
+        scheduleDraw();
 
         return () => {
             cancelAnimationFrame(raf);
+            redraw.current = null;
+            motionPreference.removeEventListener("change", scheduleDraw);
             ro.disconnect();
             canvas.removeEventListener("webglcontextlost", onLost);
             canvas.removeEventListener("webglcontextrestored", onRestored);
+            gl.deleteBuffer(buffer);
+            gl.deleteProgram(prog);
         };
     }, []);
 

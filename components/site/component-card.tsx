@@ -1,78 +1,91 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import posterIds from "@/lib/preview-posters.json";
 import Link from "next/link";
-import type { MotionSpec } from "@/lib/spec";
-import { defaultParamValues } from "@/lib/codegen";
-import { registryComponents } from "@/lib/registry-components";
-import { LazyPreview } from "@/components/site/lazy-preview";
+import type { CatalogEntry } from "@/lib/library";
+import { CATEGORY_ICONS } from "@/components/site/category-icons";
+import { RegistryPreview } from "@/components/site/registry-preview";
+import { cn } from "@/lib/cn";
 
-export function ComponentCard({ spec, gallery = false }: { spec: MotionSpec; gallery?: boolean }) {
-  const Preview = registryComponents[`${spec.category}/${spec.slug}`];
-  const posterText =
-    (spec.demo.text as string | undefined) ??
-    (spec.params[0]?.control === "text" ? String(spec.params[0].default) : spec.name);
-  // sections 카테고리의 scroll 트리거 컴포넌트는 sticky+vh 풀페이지 핀 레이아웃을
-  // 전제로 하므로, 카탈로그 카드에 여러 개가 동시에 라이브 마운트되면 스크롤 연동
-  // spring/transform 계산이 겹쳐 메인 스레드가 멈춘다. 카드에서는 항상 poster만 표시.
-  const isPinnedScrollSection = spec.category === "sections" && spec.trigger === "scroll";
+const posters = new Set(posterIds);
+const playEvent = "orbit:play-preview";
+
+export function ComponentCard({ spec, gallery = false }: { spec: CatalogEntry; gallery?: boolean }) {
+  const [playing, setPlaying] = useState(false);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const id = `${spec.category}/${spec.slug}`;
+  const Icon = CATEGORY_ICONS[spec.category];
+  const Heading = gallery ? "h2" : "h3";
+  const sampleText = spec.previewProps.text ?? "Aa";
+  const canPlay = !(spec.category === "sections" && spec.trigger === "scroll");
+
+  useEffect(() => {
+    if (!playing || !canvasRef.current) return;
+    const stop = () => setPlaying(false);
+    const onVisibilityChange = () => {
+      if (document.hidden) stop();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop();
+    });
+    observer.observe(canvasRef.current);
+    window.addEventListener(playEvent, stop);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(playEvent, stop);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [playing]);
 
   return (
-    <Link
-      href={`/docs/${spec.category}/${spec.slug}`}
-      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 240px" }}
-      className={
-        gallery
-          ? "group relative flex min-h-[280px] overflow-hidden border border-dashed border-border bg-black p-3 transition-colors hover:border-accent hover:bg-[#050505] sm:min-h-[330px]"
-          : "group flex flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_8px_30px_-12px_var(--accent)]"
-      }
-    >
-      {/* 고정 높이 프리뷰 캔버스 — 뷰포트 근처에서만 라이브 마운트(LazyPreview), 넘치면 클립.
-          카드 전체가 링크이므로 프리뷰 내부 버튼이 클릭을 가로채지 않도록 pointer-events 차단 */}
-      <div
-        className={
-          gallery
-            ? "pointer-events-none relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black p-4"
-            : "pointer-events-none relative h-36 overflow-hidden rounded-lg bg-muted"
-        }
-      >
-        {isPinnedScrollSection ? (
-          <div className="flex h-full w-full items-center justify-center">
-            <span className="text-sm text-muted-foreground">{posterText}</span>
+    <article className="group min-w-0 overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-accent/50">
+      <div ref={canvasRef} className={cn("relative isolate overflow-hidden bg-muted", gallery ? "h-52 sm:h-60" : "h-44")}>
+        {playing ? (
+          <div className="dark orbit-preview-content absolute inset-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-[#111116] text-white">
+            <RegistryPreview
+              id={id}
+              values={spec.previewProps}
+              loading={<span role="status" className="text-sm text-zinc-300">Loading preview…</span>}
+              unavailable={<span role="status" className="text-sm text-zinc-300">Preview unavailable</span>}
+            />
           </div>
         ) : (
-          <LazyPreview
-            className="absolute inset-0 flex items-center justify-center p-3 [&>*]:max-h-full [&>*]:max-w-full"
-            poster={<span className="text-sm text-muted-foreground">{posterText}</span>}
-            // Gallery cards only run while they are actually on screen. This
-            // keeps the first viewport to the visible 6–8 previews and avoids
-            // starting the next row's Canvas/WebGL loops ahead of time.
-            rootMargin={gallery ? "0px" : "80px"}
+          <Link href={`/docs/${id}`} tabIndex={-1} aria-hidden="true" prefetch={false} className={cn("absolute inset-0 grid place-items-center", !posters.has(id) && "orbit-card-poster")} data-category={spec.category} data-trigger={spec.trigger} data-motion={spec.slug}>
+            {posters.has(id) ? (
+              <Image src={`/previews/${id}.webp`} alt="" width={680} height={380} unoptimized className="h-full w-full object-contain bg-[#111116]" />
+            ) : spec.category === "typography" ? <span className="relative z-10 line-clamp-2 max-w-4/5 text-center">{sampleText}</span> : <Icon className="relative z-10 size-10" />}
+          </Link>
+        )}
+        {canPlay && (
+          <button
+            type="button"
+            aria-label={`Preview ${spec.name}`}
+            aria-pressed={playing}
+            onClick={() => {
+              if (!playing) window.dispatchEvent(new Event(playEvent));
+              setPlaying(!playing);
+            }}
+            className="absolute bottom-3 right-3 z-10 inline-flex min-h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground hover:border-accent hover:text-accent"
           >
-            {Preview ? (
-              <Preview {...spec.demo} {...defaultParamValues(spec)} />
-            ) : (
-              <span className="text-sm text-muted-foreground">{posterText}</span>
-            )}
-          </LazyPreview>
+            <span aria-hidden="true">{playing ? "■" : "▷"}</span>
+            {playing ? "Stop" : "Preview"}
+          </button>
         )}
       </div>
-      <div
-        className={
-          gallery
-            ? "absolute bottom-0 left-0 right-0 flex translate-y-full items-center justify-between border-t border-border bg-background/95 px-3 py-2 font-mono text-xs transition-transform duration-200 group-hover:translate-y-0"
-            : "flex flex-col gap-1.5"
-        }
-      >
-        <span className="text-sm font-medium tracking-tight">{spec.name}</span>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="rounded-full border border-border px-1.5 py-0.5 transition-colors group-hover:border-accent/50 group-hover:text-accent">
-            {spec.trigger}
-          </span>
-          {spec.tags.slice(0, 2).map((tag) => (
-            <span key={tag}>#{tag}</span>
-          ))}
+      <div className="p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <Heading className="text-sm font-semibold tracking-tight">
+            <Link href={`/docs/${id}`} prefetch={false} className="hover:text-accent hover:underline underline-offset-4">
+              {spec.name}<span className="ml-1.5 text-muted-foreground" aria-hidden="true">↗</span>
+            </Link>
+          </Heading>
+          <span className="font-mono text-[11px] text-muted-foreground">{spec.trigger}</span>
         </div>
+        <p className="mt-2 text-sm leading-5 text-muted-foreground">{spec.description}</p>
       </div>
-    </Link>
+    </article>
   );
 }

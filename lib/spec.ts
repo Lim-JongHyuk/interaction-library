@@ -47,7 +47,7 @@ export interface MotionSpec {
 
   params: ParamDef[];
 
-  dependencies: ("motion" | "three" | "ogl" | "@react-three/fiber" | "@react-three/drei" | "@react-three/rapier" | "meshline")[];
+  dependencies: ("motion" | "three" | "ogl" | "@react-three/fiber" | "@react-three/drei" | "@react-three/rapier" | "meshline" | "postprocessing")[];
   variants: ["react-ts-tw"]; // P1 고정. 배열인 이유: 추후 확장
 
   a11y: {
@@ -60,7 +60,7 @@ export interface MotionSpec {
     mcpRef?: string; // P3 예약. 지금은 항상 undefined
   };
 
-  credits?: { author?: string; inspiredBy?: string; license?: string };
+  credits?: { author?: string; inspiredBy?: string; inspirationUrl?: string; license?: string };
 
   /** 프리뷰에서 컴포넌트에 넘길 데모용 고정 props (params 외의 것) */
   demo: { text?: string; [k: string]: unknown };
@@ -131,7 +131,7 @@ export const motionSpecSchema = z
     trigger: z.enum(["mount", "in-view", "hover", "click", "scroll", "drag", "loop"]),
     triggerNote: z.string().optional(),
     params: z.array(paramDefSchema),
-    dependencies: z.array(z.enum(["motion", "three", "ogl", "@react-three/fiber", "@react-three/drei", "@react-three/rapier", "meshline"])),
+    dependencies: z.array(z.enum(["motion", "three", "ogl", "@react-three/fiber", "@react-three/drei", "@react-three/rapier", "meshline", "postprocessing"])),
     variants: z.tuple([z.literal("react-ts-tw")]),
     a11y: z.object({
       reducedMotion: z.string().min(8),
@@ -142,6 +142,7 @@ export const motionSpecSchema = z
       .object({
         author: z.string().optional(),
         inspiredBy: z.string().optional(),
+        inspirationUrl: z.url({ protocol: /^https$/ }).optional(),
         license: z.string().optional(),
       })
       .optional(),

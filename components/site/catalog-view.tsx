@@ -1,48 +1,60 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Fuse from "fuse.js";
-import type { MotionSpec } from "@/lib/spec";
+import type { CatalogEntry } from "@/lib/library";
 import { CATEGORIES } from "@/lib/categories";
 import { ComponentCard } from "@/components/site/component-card";
 import { cn } from "@/lib/cn";
+import { featuredComponents } from "@/lib/library";
 
-function subscribeToLocation(callback: () => void) {
-  window.addEventListener("popstate", callback);
-  return () => window.removeEventListener("popstate", callback);
-}
+const TOP_TAG_COUNT = 10;
+type FilterKey = "category" | "trigger" | "tag" | "q" | "view";
 
-/** useSearchParams()는 Suspense 경계를 요구한다 — 클라이언트 전용 카탈로그에는
- * 불필요한 스트리밍 지연을 만들므로, popstate 기반의 가벼운 대안을 사용한다. */
-function useSearchParamsSafe() {
-  const search = useSyncExternalStore(
-    subscribeToLocation,
-    () => window.location.search,
-    () => ""
-  );
-  return new URLSearchParams(search);
-}
-
-export function CatalogView({ specs }: { specs: MotionSpec[] }) {
-  const router = useRouter();
-  const searchParams = useSearchParamsSafe();
-  const category = searchParams.get("category") ?? "all";
-  const tag = searchParams.get("tag") ?? "";
-  const view = searchParams.get("view") ?? "all";
-  const [query, setQuery] = useState("");
+export function CatalogView({ specs }: { specs: CatalogEntry[] }) {
+  const params = useSearchParams();
+  const category = params.get("category") ?? "";
+  const tag = params.get("tag") ?? "";
+  const trigger = params.get("trigger") ?? "";
+  const query = params.get("q") ?? "";
+  const searchInput = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
+  useEffect(() => {
+    const input = searchInput.current;
+    if (input && !composing.current && input.value !== query && query === (new URLSearchParams(location.search).get("q") ?? "")) input.value = query;
+  }, [query]);
+  const featured = ["featured", "trending"].includes(params.get("view") ?? "");
+  const categories = useMemo(() => {
+    const selected = category.split(",");
+    return CATEGORIES.filter((item) => selected.includes(item.slug));
+  }, [category]);
+  const pool = useMemo(() => featured ? featuredComponents(specs) : specs, [specs, featured]);
+  const inCategory = useMemo(() => categories.length
+    ? pool.filter((spec) => categories.some((item) => item.slug === spec.category))
+    : pool, [pool, categories]);
+  const triggers = useMemo(() => [...new Set(inCategory.map((spec) => spec.trigger))].sort(), [inCategory]);
   const [tagsExpanded, setTagsExpanded] = useState(false);
 
+  const fuse = useMemo(() => new Fuse(inCategory, {
+    keys: ["name", "slug", "tags", "description"],
+    threshold: 0.35,
+  }), [inCategory]);
+  const matches = useMemo(() => {
+    const result = query.trim() ? fuse.search(query.trim()).map((match) => match.item) : inCategory;
+    return trigger ? result.filter((spec) => spec.trigger === trigger) : result;
+  }, [inCategory, query, fuse, trigger]);
   const allTags = useMemo(() => {
     const counts = new Map<string, number>();
-    specs.forEach((s) => s.tags.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1)));
+    matches.forEach((s) => s.tags.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1)));
     // 빈도순 → 동률이면 알파벳순. 접힌 상태에서는 상위 태그만 노출한다.
-    return Array.from(counts.entries())
+    const tags = Array.from(counts.entries())
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([t]) => t);
-  }, [specs]);
+    if (tag && !counts.has(tag)) tags.unshift(tag);
+    return tags;
+  }, [matches, tag]);
 
-  const TOP_TAG_COUNT = 14;
   const visibleTags = useMemo(() => {
     if (tagsExpanded) return allTags;
     const top = allTags.slice(0, TOP_TAG_COUNT);
@@ -50,65 +62,73 @@ export function CatalogView({ specs }: { specs: MotionSpec[] }) {
     return top;
   }, [allTags, tagsExpanded, tag]);
 
-  const fuse = useMemo(
-    () =>
-      new Fuse(specs, {
-        keys: ["name", "tags", "description"],
-        threshold: 0.35,
-      }),
-    [specs]
-  );
-
-  function updateParams(next: { category?: string; tag?: string }) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (next.category !== undefined) {
-      if (next.category === "all") params.delete("category");
-      else params.set("category", next.category);
+  function updateParams(next: Partial<Record<FilterKey, string>>, replace = false) {
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(next)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
     }
-    if (next.tag !== undefined) {
-      if (!next.tag) params.delete("tag");
-      else params.set("tag", next.tag);
-    }
-    router.push(`/components${params.toString() ? `?${params.toString()}` : ""}`);
+    if (url.href === window.location.href) return;
+    if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
   }
 
-  const filtered = useMemo(() => {
-    let result = query.trim() ? fuse.search(query.trim()).map((r) => r.item) : specs;
-    if (category !== "all") result = result.filter((s) => s.category === category);
-    if (tag) result = result.filter((s) => s.tags.includes(tag));
-    return result;
-  }, [specs, fuse, query, category, tag]);
+  const filtered = tag ? matches.filter((spec) => spec.tags.includes(tag)) : matches;
 
   return (
-    <div className="mk-home mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-8 sm:px-8 sm:py-10 lg:px-6 lg:py-12">
-      <div className="flex flex-col gap-4 border-b border-border pb-5">
-        <div><p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-accent">Library / {view}</p><h1 className="text-2xl font-semibold tracking-tight">{view === "all" ? "All Components" : `${view[0].toUpperCase()}${view.slice(1)} Components`}</h1></div>
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 py-8 sm:px-8 sm:py-12">
+      <header>
+        <h1 className="text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">{featured ? "Featured components" : "Components"}</h1>
+        <p className="mt-3 text-sm text-muted-foreground">Preview React components, then open any component to tune and install it.</p>
+      </header>
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/35 p-3 sm:p-4">
+        <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+          <input
+            type="search"
+            aria-label="Filter components"
+            ref={searchInput}
+            defaultValue={query}
+            onCompositionStart={() => { composing.current = true; }}
+            onCompositionEnd={(e) => {
+              composing.current = false;
+              updateParams({ q: e.currentTarget.value }, true);
+            }}
+            onChange={(e) => {
+              if (!composing.current) updateParams({ q: e.currentTarget.value }, true);
+            }}
+            placeholder="Search by name, tag, or keyword…"
+            className="col-span-2 min-h-10 w-full min-w-0 rounded-md border border-border bg-background px-3 text-sm sm:col-span-1"
+          />
           <select
-            value={category}
-            onChange={(e) => updateParams({ category: e.target.value })}
-            className="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+            aria-label="Category"
+            value={categories.length > 1 ? category : categories[0]?.slug ?? ""}
+            onChange={(e) => updateParams({ category: e.target.value, trigger: "", tag: "" })}
+            className="min-h-10 max-w-full rounded-md border border-border bg-background px-3 text-sm"
           >
-            <option value="all">All categories</option>
+            <option value="">All categories</option>
+            {categories.length > 1 && <option value={category}>{categories.map((item) => item.label).join(" + ")}</option>}
             {CATEGORIES.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.label}
               </option>
             ))}
           </select>
-
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search components…"
-            className="ml-auto max-w-xs flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm"
-          />
+          <select
+            aria-label="Motion trigger"
+            value={trigger}
+            onChange={(e) => updateParams({ trigger: e.target.value, tag: "" })}
+            className="min-h-10 min-w-0 rounded-md border border-border bg-background px-3 text-sm"
+          >
+            <option value="">All triggers</option>
+            {trigger && !triggers.some((item) => item === trigger) && <option value={trigger}>{trigger}</option>}
+            {triggers.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
+            aria-pressed={!tag}
             onClick={() => updateParams({ tag: "" })}
             className={cn(
               "rounded-full border border-border px-2.5 py-1 text-xs",
@@ -121,6 +141,7 @@ export function CatalogView({ specs }: { specs: MotionSpec[] }) {
             <button
               key={t}
               type="button"
+              aria-pressed={tag === t}
               onClick={() => updateParams({ tag: tag === t ? "" : t })}
               className={cn(
                 "rounded-full border border-border px-2.5 py-1 text-xs",
@@ -130,22 +151,31 @@ export function CatalogView({ specs }: { specs: MotionSpec[] }) {
               #{t}
             </button>
           ))}
-          {allTags.length > TOP_TAG_COUNT && (
+          {(tagsExpanded ? allTags.length > TOP_TAG_COUNT : allTags.length > visibleTags.length) && (
             <button
               type="button"
+              aria-expanded={tagsExpanded}
               onClick={() => setTagsExpanded((v) => !v)}
               className="rounded-full px-2.5 py-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
-              {tagsExpanded ? "접기" : `+${allTags.length - visibleTags.length} more`}
+              {tagsExpanded ? "Show fewer" : `+${allTags.length - visibleTags.length} more`}
             </button>
           )}
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p role="status" className="font-mono text-xs text-muted-foreground">{filtered.length} {filtered.length === 1 ? "component" : "components"}</p>
+        {(category || trigger || tag || query || featured) && (
+          <button type="button" className="orbit-control" onClick={() => {
+            updateParams({ category: "", tag: "", trigger: "", q: "", view: "" });
+          }}>Clear filters</button>
+        )}
+      </div>
       {filtered.length === 0 ? (
-        <p className="text-sm text-muted-foreground">조건에 맞는 컴포넌트가 없습니다.</p>
+        <p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">No matching components. Try another keyword or clear your filters.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {filtered.map((spec) => (
             <ComponentCard key={`${spec.category}/${spec.slug}`} spec={spec} gallery />
           ))}

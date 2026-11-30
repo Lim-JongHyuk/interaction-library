@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { ParamDef } from "@/lib/spec";
 import type { ParamValues } from "@/lib/codegen";
 import { cn } from "@/lib/cn";
@@ -14,7 +15,7 @@ interface ParamControlsProps {
 
 export function ParamControls({ params, values, onChange, dense = false, grid = false }: ParamControlsProps) {
   return (
-    <div className={cn("flex flex-col gap-4", grid && "md:grid md:grid-cols-2 md:gap-3 xl:grid-cols-3")}>
+    <div className={cn("flex flex-col gap-4", grid && "md:grid md:grid-cols-2 md:gap-3")}>
       {params.map((param) => (
         <ParamControl key={param.key} param={param} value={values[param.key]} onChange={onChange} dense={dense} grid={grid} />
       ))}
@@ -35,11 +36,12 @@ function ParamControl({
   dense: boolean;
   grid: boolean;
 }) {
+  const [numberDraft, setNumberDraft] = useState<string | null>(null);
   const inputId = `param-${param.key}`;
 
   return (
-    <div className={cn("flex flex-col", grid ? "gap-2 rounded-xl border border-border bg-muted/40 px-3 py-3" : dense ? "gap-2 border-b border-border pb-4 last:border-0" : "gap-1.5")}>
-      <div className="flex items-center justify-between text-xs">
+    <div className={cn("flex min-w-0 flex-col", grid ? "gap-2 rounded-xl border border-border bg-muted/40 px-3 py-3" : dense ? "gap-2 border-b border-border pb-4 last:border-0" : "gap-1.5")}>
+      <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
         <label htmlFor={inputId} className="font-medium text-foreground">
           {param.label}
         </label>
@@ -70,8 +72,16 @@ function ParamControl({
           type="number"
           min={param.min}
           max={param.max}
-          value={value as number}
-          onChange={(e) => onChange(param.key, Number(e.target.value))}
+          step="any"
+          value={numberDraft ?? value as number}
+          onChange={(e) => {
+            const input = e.currentTarget;
+            setNumberDraft(input.value);
+            if (input.validity.valid && Number.isFinite(input.valueAsNumber)) {
+              onChange(param.key, input.valueAsNumber);
+            }
+          }}
+          onBlur={() => setNumberDraft(null)}
           className="border border-border bg-background px-2 py-1.5 text-sm"
         />
       )}

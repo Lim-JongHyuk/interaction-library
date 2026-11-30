@@ -1,7 +1,7 @@
 "use client";
 
 // deps: motion
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 export interface OTPInputProps {
@@ -31,11 +31,31 @@ export function OTPInput({
   onComplete,
 }: OTPInputProps) {
   const digits = Math.max(4, Math.min(8, Math.round(length)));
+  return <CodeField key={`${digits}:${correctCode}`} digits={digits} masked={masked} correctCode={correctCode} accentColor={accentColor} onComplete={onComplete} />;
+}
+
+function CodeField({ digits, masked, correctCode, accentColor, onComplete }: {
+  digits: number;
+  masked: boolean;
+  correctCode: string;
+  accentColor: string;
+  onComplete?: OTPInputProps["onComplete"];
+}) {
+  const configured = !correctCode || (/^\d+$/.test(correctCode) && correctCode.length === digits);
   const reducedMotion = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [focused, setFocused] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+
+  useEffect(() => {
+    if (status === "idle") return;
+    const reset = setTimeout(() => {
+      setValue("");
+      setStatus("idle");
+    }, status === "success" ? 1800 : reducedMotion ? 60 : 650);
+    return () => clearTimeout(reset);
+  }, [status, value, reducedMotion]);
 
   const pop = reducedMotion
     ? { duration: 0 }
@@ -50,18 +70,9 @@ export function OTPInput({
     if (next.length === digits) {
       if (correctCode && next !== correctCode) {
         setStatus("error");
-        // 흔들림이 끝난 뒤 비우고 다시 받는다
-        setTimeout(() => {
-          setValue("");
-          setStatus("idle");
-        }, reducedMotion ? 60 : 650);
       } else {
         setStatus("success");
         onComplete?.(next);
-        setTimeout(() => {
-          setValue("");
-          setStatus("idle");
-        }, 1800);
       }
     }
   }
@@ -71,7 +82,7 @@ export function OTPInput({
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <motion.div
-        className="relative flex cursor-text gap-2"
+        className="relative flex w-full max-w-fit cursor-text justify-center gap-1 sm:gap-2"
         onClick={() => inputRef.current?.focus()}
         animate={
           status === "error" && !reducedMotion
@@ -83,6 +94,7 @@ export function OTPInput({
         {/* 실제 입력 필드: 투명하지만 스크린리더·모바일 자동완성의 단일 진입점 */}
         <input
           ref={inputRef}
+          type={masked ? "password" : "text"}
           value={value}
           onChange={(e) => handleChange(e.target.value)}
           onFocus={() => setFocused(true)}
@@ -90,8 +102,9 @@ export function OTPInput({
           inputMode="numeric"
           autoComplete="one-time-code"
           aria-label={`${digits}자리 인증 코드 입력`}
-          className="absolute inset-0 z-10 opacity-0"
-          disabled={status === "success"}
+          className="absolute inset-0 z-10 w-full opacity-0"
+          readOnly={status === "success" || !configured}
+          aria-invalid={status === "error"}
         />
 
         {Array.from({ length: digits }).map((_, i) => {
@@ -108,7 +121,8 @@ export function OTPInput({
           return (
             <motion.div
               key={i}
-              className="flex h-14 w-11 items-center justify-center rounded-xl border-2 border-border bg-card text-xl font-semibold"
+              aria-hidden="true"
+              className="flex h-14 w-11 min-w-0 items-center justify-center rounded-xl border-2 border-border bg-card text-xl font-semibold"
               style={borderColor ? { borderColor } : undefined}
               animate={
                 status === "success" && !reducedMotion
@@ -133,7 +147,7 @@ export function OTPInput({
               ) : (
                 isActive && (
                   <span
-                    className="h-6 w-0.5 animate-pulse rounded-full"
+                    className="h-6 w-0.5 motion-safe:animate-pulse rounded-full"
                     style={{ backgroundColor: accentColor }}
                     aria-hidden="true"
                   />
@@ -145,7 +159,9 @@ export function OTPInput({
       </motion.div>
 
       <p className="h-4 text-xs text-muted-foreground" role="status" aria-live="polite">
-        {status === "success"
+        {!configured
+          ? `데모 코드를 ${digits}자리 숫자로 설정하세요`
+          : status === "success"
           ? "인증되었습니다"
           : status === "error"
             ? "코드가 일치하지 않습니다"

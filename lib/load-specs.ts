@@ -1,5 +1,12 @@
 import { allSpecs } from "@/content/specs";
 import { motionSpecSchema, type MotionSpec } from "@/lib/spec";
+import { defaultParamValues } from "@/lib/codegen";
+import type { CatalogEntry } from "@/lib/library";
+
+export function toCatalogEntry(spec: MotionSpec): CatalogEntry {
+  const { category, slug, name, description, tags, trigger } = spec;
+  return { category, slug, name, description, tags, trigger, previewProps: { ...spec.demo, ...defaultParamValues(spec) } };
+}
 
 let cached: MotionSpec[] | null = null;
 

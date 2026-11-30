@@ -6,9 +6,8 @@ import { ThemeToggle } from "@/components/site/theme-toggle";
 import { SearchTrigger } from "@/components/site/search-modal";
 import { siteConfig } from "@/lib/site-config";
 import { BrandMark } from "@/components/site/brand-mark";
-import { cn } from "@/lib/cn";
 
-export function Header({ onMenuClick, showMenu = true }: { onMenuClick: () => void; showMenu?: boolean }) {
+export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const pathname = usePathname();
   const navItems = [
     { href: "/components", label: "Components", active: pathname === "/components" || pathname.startsWith("/docs") },
@@ -17,15 +16,16 @@ export function Header({ onMenuClick, showMenu = true }: { onMenuClick: () => vo
   ];
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/90 px-4 backdrop-blur-xl lg:px-5">
-      <div className={cn("mx-auto flex h-full w-[calc(100%-2.5rem)] items-center gap-3 sm:w-[calc(100%-4rem)]", pathname === "/" ? "max-w-[1280px]" : "max-w-[1340px]")}>
-      {showMenu && <button
+      <div className="mx-auto flex h-full max-w-[1392px] items-center gap-2.5 sm:gap-4">
+      <button
         type="button"
         aria-label="Open menu"
+        aria-haspopup="dialog"
         onClick={onMenuClick}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-foreground/80 hover:bg-muted lg:hidden"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-foreground/80 hover:bg-muted lg:hidden"
       >
         <MenuIcon className="h-5 w-5" />
-      </button>}
+      </button>
 
       <Link href="/" aria-label="ORBIT home"><BrandMark label="ORBIT" /></Link>
 
@@ -33,11 +33,11 @@ export function Header({ onMenuClick, showMenu = true }: { onMenuClick: () => vo
         {navItems.map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? "page" : undefined} className={`rounded-md px-2.5 py-1.5 text-xs transition-colors ${item.active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}>{item.label}</Link>)}
       </nav>
 
-      <div className="ml-4 flex-1 max-w-sm lg:ml-auto lg:max-w-[280px]">
+      <div className="ml-auto md:w-[250px]">
         <SearchTrigger />
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {siteConfig.github && (
           <a
             href={siteConfig.github}

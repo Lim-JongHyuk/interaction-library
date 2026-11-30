@@ -17,7 +17,7 @@ export const spec: MotionSpec = {
   dependencies: ["motion"],
   variants: ["react-ts-tw"],
   a11y: {
-    reducedMotion: "자율 애니메이션이 없어 그대로 동작한다. 스프링 추종은 사용자 입력에만 반응한다.",
+    reducedMotion: "모션 감소 설정에서는 스프링 보간을 생략하고 분할선을 입력 위치로 즉시 이동한다.",
     notes: ["role=slider + aria-valuenow로 스크린리더에 현재 위치를 노출한다.", "before/after prop에 이미지 URL을 넣는다. 데모는 듀오톤 목업."],
   },
   install: { registryPath: "r/utilities/compare-slider.json" },

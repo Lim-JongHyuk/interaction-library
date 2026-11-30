@@ -13,7 +13,7 @@ export const spec: MotionSpec = {
     { key: "enableRipples", label: "Click ripples", control: "toggle", default: true },
     { key: "speed", label: "Speed", control: "slider", min: 0, max: 2, step: 0.1, default: 0.6 },
   ],
-  dependencies: ["three"], variants: ["react-ts-tw"],
+  dependencies: ["three", "postprocessing"], variants: ["react-ts-tw"],
   a11y: { reducedMotion: "사용자의 모션 감소 설정에서는 정적 프레임만 표시합니다." }, install: { registryPath: "r/backgrounds/pixel-blast.json" }, credits: { license: "MIT" }, demo: {}, status: "stable", createdAt: "2026-08-09",
 };
 export default spec;

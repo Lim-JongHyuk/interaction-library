@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/site/theme-provider";
 import { SiteShell } from "@/components/site/site-shell";
 import { siteConfig } from "@/lib/site-config";
+import { loadSpecs } from "@/lib/load-specs";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     title: siteConfig.title,
     description: siteConfig.description,
     url: siteConfig.url,
-    locale: "ko_KR",
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
@@ -33,15 +34,16 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const library = loadSpecs().map(({ category, slug, name, description, tags }) => ({ category, slug, name, description, tags }));
   return (
     <html
-      lang="ko"
+      lang="en"
       suppressHydrationWarning
       className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          <SiteShell>{children}</SiteShell>
+          <SiteShell library={library}>{children}</SiteShell>
         </ThemeProvider>
       </body>
     </html>

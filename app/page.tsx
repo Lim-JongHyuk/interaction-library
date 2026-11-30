@@ -1,76 +1,68 @@
-import Link from "next/link";
-import { loadSpecs } from "@/lib/load-specs";
+﻿import Link from "next/link";
+import { loadSpecs, toCatalogEntry } from "@/lib/load-specs";
 import { CATEGORIES } from "@/lib/categories";
+import { featuredComponents } from "@/lib/library";
+import { CATEGORY_ICONS } from "@/components/site/category-icons";
 import { ComponentCard } from "@/components/site/component-card";
-
-const featuredSlugs = ["ripple-distortion", "molten-metal", "web-threads", "halftone-reveal", "fluid-glass", "swarm-cursor"];
 
 export default function Home() {
   const specs = loadSpecs();
-  const featured = featuredSlugs
-    .map((slug) => specs.find((spec) => spec.slug === slug))
-    .filter((spec): spec is NonNullable<typeof spec> => Boolean(spec));
+  const featured = featuredComponents(specs);
 
   return (
-    <main className="orbit-home mx-auto min-h-full w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
-      <section className="orbit-hero relative overflow-hidden border border-border px-5 py-7 sm:px-8 sm:py-10 lg:min-h-[440px] lg:px-12 lg:py-12">
-        <div className="orbit-hero-grid" aria-hidden="true" />
-        <div className="orbit-signal orbit-signal-a" aria-hidden="true" />
-        <div className="orbit-signal orbit-signal-b" aria-hidden="true" />
-        <div className="relative z-10 flex h-full flex-col justify-between gap-10">
-          <div className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-            <span className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-accent" /> Motion systems / 01</span>
-            <span>{specs.length} live studies</span>
-          </div>
-
-          <div className="max-w-3xl">
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.24em] text-accent">Build with a pulse</p>
-            <h1 className="max-w-2xl text-balance text-4xl font-semibold leading-[0.96] tracking-[-0.065em] text-foreground sm:text-6xl lg:text-7xl">
-              Motion that gives interfaces a reason to exist.
-            </h1>
-            <p className="mt-6 max-w-xl text-pretty text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-              A working archive of tactile React components—made to preview, tune, and ship without slowing the product down.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/components" className="bg-foreground px-4 py-3 font-mono text-xs font-semibold text-background transition-transform hover:-translate-y-0.5">
-              Explore all components <span aria-hidden="true">→</span>
+    <div className="mx-auto w-full max-w-[1440px] px-4 pb-12 sm:px-8 sm:pb-16 lg:px-12">
+      <section className="orbit-hero relative isolate grid items-center overflow-hidden border-b border-border py-10 md:min-h-[420px] md:grid-cols-[1.2fr_1fr] md:py-14 lg:min-h-[490px] lg:py-20">
+        <div className="relative z-10 max-w-2xl">
+          <p className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-accent">React motion library</p>
+          <h1 className="text-balance text-[clamp(2.75rem,7.1vw,5.5rem)] font-semibold leading-[0.94] tracking-[-0.075em]">
+            Put your interface in motion.
+          </h1>
+          <p className="mt-6 max-w-lg text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
+            Explore {specs.length} React components. Play with the motion, tune the details, and add the result to your project.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-2.5">
+            <Link href="/components" className="inline-flex min-h-11 items-center gap-3 rounded-md bg-accent px-4 text-sm font-semibold text-accent-foreground hover:opacity-85">
+              Browse components <span aria-hidden="true">→</span>
             </Link>
-            <a href="#featured" className="border border-border bg-background/60 px-4 py-3 font-mono text-xs font-semibold text-foreground transition-colors hover:border-foreground">
-              View featured studies
-            </a>
+            <Link href="/collections" className="inline-flex min-h-11 items-center rounded-md border border-border bg-background/60 px-4 text-sm font-medium hover:border-accent hover:text-accent">
+              Explore collections
+            </Link>
           </div>
+        </div>
+        <div className="orbit-art" aria-hidden="true">
+          <div className="orbit-art-center" />
+          <div className="orbit-track orbit-track-first"><span /></div>
+          <div className="orbit-track orbit-track-second"><span /></div>
+          <div className="orbit-track orbit-track-third"><span /></div>
         </div>
       </section>
 
-      <section aria-labelledby="categories-title" className="mt-10">
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <div><p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">Choose a system</p><h2 id="categories-title" className="mt-2 text-2xl font-semibold tracking-[-0.04em]">Browse by behavior</h2></div>
-          <Link href="/components" className="font-mono text-xs text-muted-foreground hover:text-foreground">Open full index →</Link>
+      <section aria-labelledby="featured-title" className="mt-10 sm:mt-14">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="featured-title" className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Featured components</h2>
+          <Link href="/components?view=featured" className="text-sm text-muted-foreground hover:text-accent">Browse featured <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="grid border-l border-t border-border sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((spec) => <ComponentCard key={`${spec.category}/${spec.slug}`} spec={toCatalogEntry(spec)} />)}
+        </div>
+      </section>
+
+      <section aria-labelledby="categories-title" className="mt-12 sm:mt-16">
+        <h2 id="categories-title" className="mb-5 text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Browse by category</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {CATEGORIES.map((category) => {
             const count = specs.filter((spec) => spec.category === category.slug).length;
-            return <Link key={category.slug} href={`/docs/${category.slug}`} className="group flex min-h-24 items-end justify-between border-b border-r border-border bg-background px-4 py-4 transition-colors hover:bg-muted"><span className="text-lg font-medium tracking-tight">{category.label}</span><span className="font-mono text-xs text-muted-foreground transition-colors group-hover:text-accent">{String(count).padStart(2, "0")} ↗</span></Link>;
+            const Icon = CATEGORY_ICONS[category.slug];
+            return (
+              <Link key={category.slug} href={`/docs/${category.slug}`} className="group flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-3.5 text-sm font-medium transition-colors hover:border-accent/50 hover:bg-muted sm:gap-3 sm:px-4">
+                {Icon && <Icon className="hidden size-4 shrink-0 text-accent min-[370px]:block" />}
+                <span className="min-w-0 break-words">{category.label}</span>
+                <span className="ml-auto font-mono text-xs tabular-nums text-muted-foreground">{count}</span>
+              </Link>
+            );
           })}
         </div>
       </section>
-
-      <section id="featured" aria-labelledby="featured-title" className="mt-12 scroll-mt-6">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">Selected studies</p><h2 id="featured-title" className="mt-2 text-2xl font-semibold tracking-[-0.04em]">Start with the parts people notice.</h2></div>
-          <p className="max-w-sm text-sm leading-6 text-muted-foreground">Six high-signal components, selected for expressive product surfaces.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {featured.map((spec) => <ComponentCard key={`${spec.category}/${spec.slug}`} spec={spec} />)}
-        </div>
-      </section>
-
-      <section className="mt-12 border-y border-border py-8 sm:flex sm:items-end sm:justify-between sm:gap-8">
-        <div><p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">Ready when you are</p><h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em]">Find the interaction. Make it yours.</h2></div>
-        <Link href="/components" className="mt-5 inline-flex border-b border-foreground pb-1 font-mono text-xs font-semibold text-foreground sm:mt-0">Browse the full library →</Link>
-      </section>
-    </main>
+    </div>
   );
 }

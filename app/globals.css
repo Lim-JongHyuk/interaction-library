@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --font-geist-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -44,46 +46,220 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-.mk-home { background: var(--background); }
-
-.orbit-home {
-  background: var(--background);
+@layer components {
+  .orbit-control {
+    @apply inline-flex min-h-8 items-center rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground hover:border-accent hover:text-foreground aria-pressed:border-accent aria-pressed:bg-muted aria-pressed:text-accent;
+  }
 }
 
-.orbit-hero {
-  background: var(--background);
+.orbit-dialog::backdrop {
+  background: rgb(0 0 0 / 0.62);
+}
+
+body:has(.orbit-dialog[open]) {
+  overflow: hidden;
+}
+
+.orbit-art {
+  position: relative;
+  display: grid;
+  width: min(100%, 480px);
+  aspect-ratio: 1.2;
+  place-items: center;
+  justify-self: center;
   isolation: isolate;
+  color: var(--accent);
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, currentColor 14%, transparent), transparent 66%),
+    repeating-linear-gradient(90deg, transparent 0 23px, color-mix(in srgb, currentColor 12%, transparent) 23px 24px),
+    repeating-linear-gradient(0deg, transparent 0 23px, color-mix(in srgb, currentColor 12%, transparent) 23px 24px);
+  mask-image: radial-gradient(ellipse, black 44%, transparent 76%);
 }
 
-.orbit-hero-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.4;
-  background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: linear-gradient(to right, black, transparent 76%);
-}
-
-.orbit-signal {
-  position: absolute;
-  width: min(56vw, 720px);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--accent) 52%, transparent);
+.orbit-art-center,
+.orbit-track {
+  grid-area: 1 / 1;
   border-radius: 50%;
+}
+
+.orbit-art-center {
+  width: 20%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 38% 32%, var(--foreground), var(--accent) 19%, transparent 69%);
+  opacity: 0.86;
+}
+
+.orbit-track {
+  position: relative;
+  width: 72%;
+  height: 34%;
+  border: 1px solid color-mix(in srgb, currentColor 72%, transparent);
+  transform: rotate(var(--track-angle));
+}
+
+.orbit-track-first { --track-angle: -28deg; }
+.orbit-track-second { --track-angle: 26deg; width: 78%; }
+.orbit-track-third { --track-angle: 85deg; width: 71%; height: 29%; }
+
+.orbit-track span {
+  position: absolute;
+  width: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 14px currentColor;
+  offset-path: ellipse(50% 50%);
+  offset-distance: var(--phase, 17%);
+}
+
+.orbit-track-second span { --phase: 51%; }
+.orbit-track-third span { --phase: 91%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-hero:hover .orbit-track span {
+    animation: orbit-travel 5s ease-in-out 1;
+  }
+}
+
+@keyframes orbit-travel {
+  to { offset-distance: calc(var(--phase, 17%) + 100%); }
+}
+
+@media (max-width: 767px) {
+  .orbit-art { width: min(66%, 240px); margin-top: 0.5rem; }
+}
+
+.orbit-card-poster {
+  color: var(--accent);
+  background:
+    radial-gradient(ellipse at 50% 55%, color-mix(in srgb, currentColor 15%, transparent), transparent 68%),
+    radial-gradient(circle, color-mix(in srgb, currentColor 28%, transparent) 1px, transparent 1px);
+  background-size: auto, 20px 20px;
+}
+
+.orbit-card-poster::before,
+.orbit-card-poster::after {
+  content: "";
+  position: absolute;
+  width: 52%;
+  aspect-ratio: 2.15;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 50%;
+  transform: rotate(-20deg);
   pointer-events: none;
 }
 
-.orbit-signal-a { right: -23%; top: -42%; }
-.orbit-signal-b { right: -2%; top: 36%; width: min(34vw, 420px); border-color: color-mix(in srgb, var(--accent) 26%, transparent); }
-
-@media (max-width: 640px) {
-  .orbit-hero-grid { background-size: 28px 28px; mask-image: linear-gradient(to bottom, black, transparent 82%); }
-  .orbit-signal-a { right: -56%; top: -15%; width: 120vw; }
-  .orbit-signal-b { right: -25%; top: 58%; width: 70vw; }
+.orbit-card-poster::after {
+  transform: rotate(24deg);
+  opacity: 0.65;
 }
 
-* {
-  border-color: var(--border);
+.orbit-card-poster[data-category="typography"] {
+  font-size: clamp(1.6rem, 4vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.09em;
+}
+
+.orbit-card-poster[data-category="backgrounds"] {
+  background-size: auto, 11px 11px;
+}
+
+.orbit-card-poster[data-trigger="click"]::before {
+  width: 34%;
+  aspect-ratio: 1;
+  transform: rotate(0deg);
+}
+
+.orbit-card-poster[data-trigger="click"]::after {
+  width: 46%;
+  aspect-ratio: 1;
+}
+
+.orbit-card-poster[data-trigger="scroll"]::before,
+.orbit-card-poster[data-trigger="scroll"]::after {
+  width: 42%;
+  border-radius: 0.5rem;
+  transform: translateY(-12%) skewY(-12deg);
+}
+
+.orbit-card-poster[data-trigger="scroll"]::after {
+  transform: translateY(12%) skewY(-12deg);
+}
+
+.orbit-card-poster[data-trigger="drag"]::before,
+.orbit-card-poster[data-trigger="drag"]::after {
+  width: 36%;
+  border-radius: 0.65rem;
+  transform: translateX(-23%) rotate(-12deg);
+}
+
+.orbit-card-poster[data-trigger="drag"]::after {
+  transform: translateX(23%) rotate(12deg);
+}
+
+.orbit-card-poster[data-motion="cosmic-orb"] {
+  background:
+    radial-gradient(circle at center, var(--accent) 0, color-mix(in srgb, #3ce0ff 32%, var(--background)) 8%, var(--background) 19%, transparent 22%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 36%, transparent) 1px, transparent 1px) 0 0 / 17px 17px;
+}
+
+.orbit-card-poster[data-motion="gallery-tunnel"] {
+  background:
+    radial-gradient(ellipse, var(--background), transparent 66%),
+    repeating-conic-gradient(from 15deg, transparent 0deg 17deg, color-mix(in srgb, var(--accent) 25%, transparent) 18deg 19deg, transparent 20deg 25deg);
+}
+
+.orbit-card-poster[data-motion="ripple-distortion"] {
+  background: repeating-radial-gradient(ellipse at 47% 58%, transparent 0 13px, color-mix(in srgb, var(--accent) 28%, transparent) 14px 15px, transparent 17px 24px);
+}
+
+.orbit-card-poster[data-motion="molten-metal"] {
+  background:
+    radial-gradient(ellipse at 32% 25%, color-mix(in srgb, #e7864c 34%, transparent), transparent 69%),
+    repeating-linear-gradient(154deg, transparent 0 9px, color-mix(in srgb, #e7864c 22%, transparent) 10px 11px, transparent 13px 20px);
+}
+
+.orbit-card-poster[data-motion="web-threads"] {
+  background: repeating-linear-gradient(165deg, transparent 0 11px, color-mix(in srgb, var(--accent) 28%, transparent) 12px, transparent 14px 19px);
+}
+
+.orbit-card-poster[data-motion="halftone-reveal"] {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 44%, transparent) 1.25px, transparent 2px) 0 0 / 9px 9px;
+}
+
+.orbit-card-poster[data-motion="fluid-glass"] {
+  background: conic-gradient(from 45deg at center, var(--muted), color-mix(in srgb, var(--accent) 29%, var(--muted)), var(--muted), color-mix(in srgb, var(--accent) 19%, var(--muted)), var(--muted));
+}
+
+.orbit-card-poster[data-motion="swarm-cursor"]::after {
+  width: 64%;
+  border-style: dotted;
+  border-width: 3px;
+  transform: rotate(42deg);
+}
+
+.orbit-card-poster[data-category="layout"]::before,
+.orbit-card-poster[data-category="sections"]::before,
+.orbit-card-poster[data-category="carousels"]::before,
+.orbit-card-poster[data-category="forms"]::before {
+  border-radius: 0.75rem;
+  transform: rotate(-9deg);
+}
+
+.orbit-preview-grid {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.27) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.orbit-highlight pre {
+  min-width: max-content;
+  padding: 1rem;
+}
+
+@layer base {
+  :where(.orbit-preview-content > *) { max-width: 100%; }
+  * { border-color: var(--border); }
 }
 
 ::selection {

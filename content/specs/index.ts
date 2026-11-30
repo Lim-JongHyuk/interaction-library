@@ -1,4 +1,24 @@
 import type { MotionSpec } from "@/lib/spec";
+import GuillocheBanknote from "./backgrounds-guilloche-banknote";
+import TidalCaustics from "./backgrounds-tidal-caustics";
+import SolarLimb from "./backgrounds-solar-limb";
+import KilnTiles from "./backgrounds-kiln-tiles";
+import VinylGroove from "./backgrounds-vinyl-groove";
+import PaperSwitchbacks from "./backgrounds-paper-switchbacks";
+import NibTrace from "./typography-nib-trace";
+import ConcertinaType from "./typography-concertina-type";
+import CarbonCopies from "./typography-carbon-copies";
+import SlitFilm from "./typography-slit-film";
+import RegistrationPass from "./typography-registration-pass";
+import PhasePortrait from "./data-phase-portrait";
+import CascadeSpectrum from "./data-cascade-spectrum";
+import SweepScope from "./data-sweep-scope";
+import PendulumChoir from "./data-pendulum-choir";
+import PulseStrip from "./data-pulse-strip";
+import EclipseSwitch from "./forms-eclipse-switch";
+import IrisDiaphragm from "./interaction-iris-diaphragm";
+import PigmentFan from "./interaction-pigment-fan";
+import LouverPrint from "./interaction-louver-print";
 import fadeUp from "./text-fade-up";
 import blurIn from "./text-blur-in";
 import typewriter from "./text-typewriter";
@@ -91,6 +111,36 @@ import dotField from "./interaction-dot-field";
 import rippleDistortion from "./interaction-ripple-distortion";
 import swarmCursor from "./interaction-swarm-cursor";
 import halftoneReveal from "./interaction-halftone-reveal";
+import orbitalTracks from "./data-orbital-tracks";
+import meteorShower from "./backgrounds-meteor-shower";
+import horizonGrid from "./backgrounds-horizon-grid";
+import radialGauge from "./data-radial-gauge";
+import signalRouting from "./data-signal-routing";
+import rotatingSeal from "./typography-rotating-seal";
+import markerSweep from "./typography-marker-sweep";
+import digitReel from "./data-digit-reel";
+import touchRipple from "./buttons-touch-ripple";
+import magneticBookmark from "./buttons-magnetic-bookmark";
+import polarCurtain from "./backgrounds-polar-curtain";
+import satinLoom from "./backgrounds-satin-loom";
+import contourAtlas from "./backgrounds-contour-atlas";
+import plasmaInlay from "./backgrounds-plasma-inlay";
+import ditherBasin from "./backgrounds-dither-basin";
+import focusFinder from "./typography-focus-finder";
+import glyphMatrix from "./typography-glyph-matrix";
+import pressurePress from "./typography-pressure-press";
+import foilImpression from "./typography-foil-impression";
+import mosaicExchange from "./interaction-mosaic-exchange";
+import surveySight from "./interaction-survey-sight";
+import peelLabel from "./interaction-peel-label";
+import arcFrame from "./layout-arc-frame";
+import sparkStamp from "./buttons-spark-stamp";
+import archivePocket from "./layout-archive-pocket";
+import proofSequence from "./navigation-proof-sequence";
+import tensionFader from "./forms-tension-fader";
+import paletteBloom from "./forms-palette-bloom";
+import editionWall from "./layout-edition-wall";
+import shearPrint from "./interaction-shear-print";
 import antigravity from "./interaction-antigravity";
 import fluidGlass from "./interaction-fluid-glass";
 import moltenMetal from "./backgrounds-molten-metal";
@@ -105,6 +155,26 @@ import pixelBlast from "./backgrounds-pixel-blast";
  * load-specs.ts가 인식한다 (Turbopack 정적 분석과 호환되는 방식).
  */
 export const allSpecs: MotionSpec[] = [
+  GuillocheBanknote,
+  TidalCaustics,
+  SolarLimb,
+  KilnTiles,
+  VinylGroove,
+  PaperSwitchbacks,
+  NibTrace,
+  ConcertinaType,
+  CarbonCopies,
+  SlitFilm,
+  RegistrationPass,
+  PhasePortrait,
+  CascadeSpectrum,
+  SweepScope,
+  PendulumChoir,
+  PulseStrip,
+  EclipseSwitch,
+  IrisDiaphragm,
+  PigmentFan,
+  LouverPrint,
   fadeUp,
   blurIn,
   typewriter,
@@ -205,4 +275,34 @@ export const allSpecs: MotionSpec[] = [
   pixelBlast,
   worldMapConnections,
   cubeGallery,
+  polarCurtain,
+  satinLoom,
+  contourAtlas,
+  plasmaInlay,
+  ditherBasin,
+  focusFinder,
+  glyphMatrix,
+  pressurePress,
+  foilImpression,
+  mosaicExchange,
+  surveySight,
+  peelLabel,
+  arcFrame,
+  sparkStamp,
+  archivePocket,
+  proofSequence,
+  tensionFader,
+  paletteBloom,
+  editionWall,
+  shearPrint,
+  orbitalTracks,
+  meteorShower,
+  horizonGrid,
+  radialGauge,
+  signalRouting,
+  rotatingSeal,
+  markerSweep,
+  digitReel,
+  touchRipple,
+  magneticBookmark,
 ];

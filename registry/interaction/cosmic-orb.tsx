@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import Orb from "@/components/originkit/ui/cosmic-orb";
+import Orb from "./_lib/cosmic-orb-renderer";
 
 export type CosmicOrbArchetype = "auto" | "spiral" | "nebula" | "core" | "deep";
 
@@ -29,13 +29,15 @@ export function CosmicOrb({
   size = 340,
   archetype = "auto",
   background = "#000000",
-  colorA = "#65d9ff",
-  colorB = "#9f61ff",
-  colorC = "#fb63be",
+  colorA = "#3ce0ff",
+  colorB = "#a24bff",
+  colorC = "#ff5ea8",
+  starColor = "#ffffff",
   speed = 50,
   spin = 50,
   lens = true,
   lensAmount = 45,
+  lensColor = "#ffffff",
   style,
 }: CosmicOrbProps) {
   return (
@@ -51,8 +53,10 @@ export function CosmicOrb({
       }}
       speed={speed}
       spin={spin}
+      starColor={starColor}
       lens={lens}
       lensAmount={lensAmount}
+      lensColor={lensColor}
       style={style}
     />
   );

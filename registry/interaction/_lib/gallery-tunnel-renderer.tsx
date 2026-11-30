@@ -109,6 +109,7 @@ export default function ImageBox(props: Partial<ImageBoxProps>) {
         const frame = frameRef.current;
         const canvas = canvasRef.current;
         if (!frame || !canvas) return;
+        const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(background);
@@ -351,10 +352,11 @@ export default function ImageBox(props: Partial<ImageBoxProps>) {
             last = now;
 
             const cfg = cfgRef.current;
-            scrollPos += pressed ? cfg.boost : cfg.speed;
-
-            const want = -SCROLL_TO_Z * scrollPos;
-            camera.position.z += CAMERA_CHASE * (want - camera.position.z);
+            if (!motionPreference.matches) {
+                scrollPos += (pressed ? cfg.boost : cfg.speed) * dt * 60;
+                const want = -SCROLL_TO_Z * scrollPos;
+                camera.position.z += (1 - Math.pow(1 - CAMERA_CHASE, dt * 60)) * (want - camera.position.z);
+            }
 
             const span = NUM_SEGMENTS * SEGMENT_DEPTH;
             const z = camera.position.z;
@@ -374,7 +376,7 @@ export default function ImageBox(props: Partial<ImageBoxProps>) {
 
             for (let i = fading.length - 1; i >= 0; i--) {
                 const m = fading[i];
-                m.opacity = Math.min(1, m.opacity + dt / FADE_IN);
+                m.opacity = motionPreference.matches ? 1 : Math.min(1, m.opacity + dt / FADE_IN);
                 if (m.opacity >= 1) fading.splice(i, 1);
             }
 
@@ -413,11 +415,22 @@ export default function ImageBox(props: Partial<ImageBoxProps>) {
             const el = cursorRef.current;
             if (el) el.style.transform = "translate(0%, -100%) scale(1)";
         };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== " " && event.key !== "Enter") return;
+            event.preventDefault();
+            if (!event.repeat) onDown();
+        };
+        const onKeyUp = (event: KeyboardEvent) => {
+            if (event.key === " " || event.key === "Enter") onUp();
+        };
 
         frame.addEventListener("pointermove", onMove);
         frame.addEventListener("pointerenter", onEnter);
         frame.addEventListener("pointerleave", onLeave);
         frame.addEventListener("pointerdown", onDown);
+        frame.addEventListener("keydown", onKeyDown);
+        frame.addEventListener("keyup", onKeyUp);
+        frame.addEventListener("blur", onUp);
         window.addEventListener("pointerup", onUp);
 
         return () => {
@@ -428,6 +441,9 @@ export default function ImageBox(props: Partial<ImageBoxProps>) {
             frame.removeEventListener("pointerenter", onEnter);
             frame.removeEventListener("pointerleave", onLeave);
             frame.removeEventListener("pointerdown", onDown);
+            frame.removeEventListener("keydown", onKeyDown);
+            frame.removeEventListener("keyup", onKeyUp);
+            frame.removeEventListener("blur", onUp);
             window.removeEventListener("pointerup", onUp);
 
             geoFloor.dispose();
@@ -448,6 +464,9 @@ export default function ImageBox(props: Partial<ImageBoxProps>) {
     return (
         <div
             ref={frameRef}
+            tabIndex={0}
+            role="group"
+            aria-label="Gallery tunnel. Hold Space or Enter to accelerate."
             style={{
                 ...style,
                 position: "relative",

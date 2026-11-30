@@ -31,6 +31,7 @@ export function FloatingLabelInput({
           type={type}
           value={value}
           required={required}
+          aria-describedby={helperText ? `${id}-help` : undefined}
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -54,11 +55,11 @@ export function FloatingLabelInput({
         <motion.span
           initial={false}
           animate={{ scaleX: focused ? 1 : 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: reducedMotion ? 0 : 0.25 }}
           className="absolute inset-x-0 -bottom-px h-0.5 origin-left rounded-full bg-accent"
         />
       </div>
-      {helperText && <p className="px-0.5 text-xs text-muted-foreground">{helperText}</p>}
+      {helperText && <p id={`${id}-help`} className="px-0.5 text-xs text-muted-foreground">{helperText}</p>}
     </div>
   );
 }

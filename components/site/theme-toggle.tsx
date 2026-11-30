@@ -12,9 +12,10 @@ export function ThemeToggle() {
     <button
       type="button"
       aria-label="Toggle theme"
+      aria-pressed={mounted ? resolvedTheme === "dark" : undefined}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className={cn(
-        "inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-foreground/80",
+        "inline-flex size-9 items-center justify-center rounded-md border border-border text-foreground/80",
         "hover:bg-muted hover:text-foreground transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       )}

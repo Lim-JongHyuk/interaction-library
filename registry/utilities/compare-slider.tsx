@@ -2,7 +2,7 @@
 
 // deps: motion
 import { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useReducedMotion, useTransform } from "motion/react";
 
 export interface CompareSliderProps {
   /** Before 이미지 URL. 없으면 데모용 듀오톤 카드 렌더 */
@@ -35,7 +35,8 @@ export function CompareSlider({
   const horizontal = orientation === "horizontal";
 
   const target = useMotionValue(initial);
-  const pos = useSpring(target, { stiffness: 400, damping: 40 });
+  const spring = useSpring(target, { stiffness: 400, damping: 40 });
+  const pos = useReducedMotion() ? target : spring;
   const [ariaNow, setAriaNow] = useState(Math.round(initial));
   const [appliedInitial, setAppliedInitial] = useState(initial);
   const dragging = useRef(false);
@@ -139,10 +140,10 @@ export function CompareSlider({
           e.preventDefault();
         }}
         className={
-          "absolute z-10 flex items-center justify-center outline-none " +
+          "group/handle absolute z-10 flex items-center justify-center outline-none " +
           (horizontal
-            ? "top-0 h-full w-0 -translate-x-1/2 cursor-ew-resize"
-            : "left-0 h-0 w-full -translate-y-1/2 cursor-ns-resize")
+            ? "top-0 h-full w-9 -translate-x-1/2 cursor-ew-resize"
+            : "left-0 h-9 w-full -translate-y-1/2 cursor-ns-resize")
         }
         style={horizontal ? { left: handlePos } : { top: handlePos }}
       >
@@ -151,7 +152,7 @@ export function CompareSlider({
           style={{ backgroundColor: handleColor, boxShadow: "0 0 12px rgba(0,0,0,0.35)" }}
         />
         <div
-          className="absolute flex h-9 w-9 items-center justify-center rounded-full shadow-lg ring-1 ring-black/10 transition-transform duration-150 group-active:scale-95"
+          className="absolute flex h-9 w-9 items-center justify-center rounded-full shadow-lg group-focus-visible/handle:outline-2 group-focus-visible/handle:outline-blue-500 group-focus-visible/handle:outline-offset-2 ring-1 ring-black/10 transition-transform duration-150 group-active:scale-95"
           style={{ backgroundColor: handleColor }}
         >
           <svg

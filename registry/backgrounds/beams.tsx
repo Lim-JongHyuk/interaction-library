@@ -1,7 +1,7 @@
 "use client";
 
-// deps: three, @react-three/fiber, @react-three/drei
-import { useMemo } from "react";
+// deps: three, @react-three/fiber, @react-three/drei, motion
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { PerspectiveCamera } from "@react-three/drei";
@@ -31,12 +31,14 @@ function createGeometry(count: number, width: number, height: number) {
   let vertex = 0, index = 0;
   for (let beam = 0; beam < count; beam++) {
     const x = -totalWidth / 2 + beam * width;
-    const offsetX = Math.random() * 300;
     for (let row = 0; row <= segments; row++) {
       const y = height * (row / segments - .5);
       positions.set([x, y, 0, x + width, y, 0], vertex * 3);
-      uvs.set([offsetX, row / segments, offsetX + 1, row / segments], vertex * 2);
-      if (row < segments) indices.set([vertex, vertex + 1, vertex + 2, vertex + 2, vertex + 1, vertex + 3], index), index += 6;
+      uvs.set([0, row / segments, 1, row / segments], vertex * 2);
+      if (row < segments) {
+        indices.set([vertex, vertex + 1, vertex + 2, vertex + 2, vertex + 1, vertex + 3], index);
+        index += 6;
+      }
       vertex += 2;
     }
   }
@@ -51,10 +53,27 @@ export interface BeamsProps { beamWidth?: number; beamHeight?: number; beamNumbe
 
 function BeamField({ beamWidth, beamHeight, beamNumber, lightColor, speed, noiseIntensity, scale, rotation }: Required<Omit<BeamsProps, "className">>) {
   const reducedMotion = useReducedMotion();
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
   const geometry = useMemo(() => createGeometry(Math.max(1, Math.round(beamNumber)), beamWidth, beamHeight), [beamNumber, beamWidth, beamHeight]);
-  const material = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime:{value:0},uSpeed:{value:speed},uScale:{value:scale},uNoiseIntensity:{value:noiseIntensity},uColor:{value:new THREE.Color(lightColor)} }, vertexShader, fragmentShader }), [speed, noiseIntensity, scale, lightColor]);
-  useFrame(({ clock }) => { material.uniforms.uTime.value = reducedMotion ? 0 : clock.elapsedTime; material.uniforms.uSpeed.value = speed; material.uniforms.uScale.value = scale; material.uniforms.uNoiseIntensity.value = noiseIntensity; material.uniforms.uColor.value.set(lightColor); });
-  return <group rotation={[0, 0, THREE.MathUtils.degToRad(rotation)]}><mesh geometry={geometry} material={material} /></group>;
+  const uniforms = useMemo(() => ({
+    uTime: { value: 0 },
+    uSpeed: { value: speed },
+    uScale: { value: scale },
+    uNoiseIntensity: { value: noiseIntensity },
+    uColor: { value: new THREE.Color(lightColor) },
+  }), [speed, scale, noiseIntensity, lightColor]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useFrame(({ clock }) => {
+    const material = materialRef.current;
+    if (material) material.uniforms.uTime.value = reducedMotion ? 0 : clock.elapsedTime;
+  });
+  return (
+    <group rotation={[0, 0, THREE.MathUtils.degToRad(rotation)]}>
+      <mesh geometry={geometry}>
+        <shaderMaterial ref={materialRef} transparent depthWrite={false} side={THREE.DoubleSide} uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} />
+      </mesh>
+    </group>
+  );
 }
 
 export function Beams({ beamWidth = 2, beamHeight = 15, beamNumber = 12, lightColor = "#ffffff", speed = 2, noiseIntensity = 1.75, scale = .2, rotation = 0, className = "" }: BeamsProps) {

@@ -1,209 +1,162 @@
-import type { ComponentType } from "react";
-import { FadeUpText } from "@/registry/typography/fade-up";
-import { BlurInText } from "@/registry/typography/blur-in";
-import { TypewriterText } from "@/registry/typography/typewriter";
-import { AnimatedGradient } from "@/registry/typography/gradient-flow";
-import { ShinyText } from "@/registry/typography/shiny-text";
-import { JitterText } from "@/registry/typography/jitter";
-import { SplitReveal } from "@/registry/typography/split-reveal";
-import { ShuffleText } from "@/registry/typography/shuffle";
-import { ScrambleOnHover } from "@/registry/typography/scramble-hover";
-import { WaveText } from "@/registry/typography/wave";
-import { GlitchText } from "@/registry/typography/glitch";
-import { CountUp } from "@/registry/typography/counter";
-import { RotatingWords } from "@/registry/typography/rotate-words";
-import { BlurOutUp } from "@/registry/typography/blur-out-up";
-import { MaskReveal } from "@/registry/typography/mask-reveal";
-import { MagneticCharacters } from "@/registry/typography/magnetic-chars";
-import { CharStaggerHero } from "@/registry/typography/text-path-hint";
-import { FAQAccordion } from "@/registry/sections/faq-accordion";
-import { LocationGlobe } from "@/registry/data/location-globe";
-import { WorldMapConnections } from "@/registry/data/world-map-connections";
-import { CubeGallery } from "@/registry/interaction/cube-gallery";
-import { CosmicOrb } from "@/registry/interaction/cosmic-orb";
-import { GalleryTunnel } from "@/registry/interaction/gallery-tunnel";
-import { BlackHole } from "@/registry/interaction/blackhole";
-import { FluidGlassButton } from "@/registry/buttons/fluid-glass-button";
-import { CosmicRay } from "@/registry/backgrounds/cosmic-ray";
-import { FloatingDock } from "@/registry/navigation/floating-dock";
-import { FloatingLabelInput } from "@/registry/forms/floating-label-input";
-import { CursorSpotlight } from "@/registry/utilities/cursor-spotlight";
-import { BentoGrid } from "@/registry/layout/bento-grid";
-import { AnimatedTagList } from "@/registry/cms/animated-tag-list";
-import { BrowserFrame } from "@/registry/embeds/browser-frame";
-import { CoverflowCarousel } from "@/registry/carousels/coverflow-carousel";
-import { FlipBook } from "@/registry/carousels/flip-book";
-import { MediaHoverList } from "@/registry/cms/media-hover-list";
-import { MaskHoverReveal } from "@/registry/utilities/mask-hover-reveal";
-import { CursorPet } from "@/registry/interaction/cursor-pet";
-import { Iridescence } from "@/registry/backgrounds/iridescence";
-import { GlassPanels } from "@/registry/layout/glass-panels";
-import { GravityGallery } from "@/registry/interaction/gravity-gallery";
-import { SpatialCarousel } from "@/registry/carousels/spatial-carousel";
-import { PixelSnow } from "@/registry/backgrounds/pixel-snow";
-import { ThermalHeatmap } from "@/registry/data/thermal-heatmap";
-import { ParticleEngine } from "@/registry/backgrounds/particle-engine";
-import { FluidSimulation } from "@/registry/backgrounds/fluid-simulation";
-import { ParticleMorph } from "@/registry/typography/particle-morph";
-import { ScrollShowcase } from "@/registry/sections/scroll-showcase";
-import { CompareSlider } from "@/registry/utilities/compare-slider";
-import { ScrollReveal } from "@/registry/typography/scroll-reveal";
-import { LogoMarquee } from "@/registry/cms/logo-marquee";
-import { FocusSliceCarousel } from "@/registry/carousels/focus-slice";
-import { GalleryStack } from "@/registry/carousels/gallery-stack";
-import { ProgressiveBlur } from "@/registry/utilities/progressive-blur";
-import { EditorialTicker } from "@/registry/cms/editorial-ticker";
-import { EyeFollowButton } from "@/registry/buttons/eye-follow-button";
-import { FanCarousel } from "@/registry/carousels/fan-carousel";
-import { BorderBeamButton } from "@/registry/buttons/border-beam-button";
-import { PanoramaCarousel } from "@/registry/carousels/panorama-carousel";
-import { DepthCarousel } from "@/registry/carousels/depth-carousel";
-import { GlowCard } from "@/registry/layout/glow-card";
-import { ScrollGallery } from "@/registry/cms/scroll-gallery";
-import { TaskRunnerCard } from "@/registry/interaction/task-runner";
-import { MorphNavbar } from "@/registry/navigation/morph-navbar";
-import { StickyStack } from "@/registry/sections/sticky-stack";
-import { VelocityMarquee } from "@/registry/typography/velocity-marquee";
-import { SpiralSlider } from "@/registry/carousels/spiral-slider";
-import { ImageTrail } from "@/registry/interaction/image-trail";
-import { Constellation } from "@/registry/backgrounds/constellation";
-import { GooeyMenu } from "@/registry/navigation/gooey-menu";
-import { TerminalFrame } from "@/registry/embeds/terminal-frame";
-import { OTPInput } from "@/registry/forms/otp-input";
-import { SwipeDeck } from "@/registry/carousels/swipe-deck";
-import { SplitFlap } from "@/registry/data/split-flap";
-import { InfiniteCanvas } from "@/registry/interaction/infinite-canvas";
-import { DeviceScroll } from "@/registry/sections/device-scroll";
-import { HorizontalScrollGallery } from "@/registry/sections/horizontal-scroll";
-import { ParallaxTiltCard } from "@/registry/interaction/tilt-card";
-import { Lanyard } from "@/registry/interaction/lanyard";
-import { CommandPalette } from "@/registry/navigation/command-menu";
-import { ParticleText } from "@/registry/typography/particle-text";
-import { SpotlightCardGrid } from "@/registry/layout/spotlight-grid";
-import { HeroParallax } from "@/registry/sections/hero-parallax";
-import { ScrollTimeline } from "@/registry/sections/scroll-timeline";
-import { TestimonialStack } from "@/registry/carousels/testimonial-stack";
-import { ExpandingPanels } from "@/registry/cms/expanding-panels";
-import { Prism } from "@/registry/backgrounds/prism";
-import { Galaxy } from "@/registry/backgrounds/galaxy";
-import { FaultyTerminal } from "@/registry/backgrounds/faulty-terminal";
-import { DotField } from "@/registry/interaction/dot-field";
-import { RippleDistortion } from "@/registry/interaction/ripple-distortion";
-import { SwarmCursor } from "@/registry/interaction/swarm-cursor";
-import { HalftoneReveal } from "@/registry/interaction/halftone-reveal";
-import { Antigravity } from "@/registry/interaction/antigravity";
-import { FluidGlass } from "@/registry/interaction/fluid-glass";
-import { MoltenMetal } from "@/registry/backgrounds/molten-metal";
-import { WebThreads } from "@/registry/backgrounds/web-threads";
-import { Strands } from "@/registry/backgrounds/strands";
-import { Beams } from "@/registry/backgrounds/beams";
-import { Orb } from "@/registry/backgrounds/orb";
-import { PixelBlast } from "@/registry/backgrounds/pixel-blast";
+import { lazy, type ComponentType } from "react";
 
-/**
- * 명시적 배럴. registry/**.tsx 신규 컴포넌트 추가 시 여기에 함께 등록해야
- * 상세 페이지 프리뷰가 인식한다.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const registryComponents: Record<string, ComponentType<any>> = {
-  "typography/fade-up": FadeUpText,
-  "typography/blur-in": BlurInText,
-  "typography/typewriter": TypewriterText,
-  "typography/gradient-flow": AnimatedGradient,
-  "typography/shiny-text": ShinyText,
-  "typography/jitter": JitterText,
-  "typography/split-reveal": SplitReveal,
-  "typography/shuffle": ShuffleText,
-  "typography/scramble-hover": ScrambleOnHover,
-  "typography/wave": WaveText,
-  "typography/glitch": GlitchText,
-  "typography/counter": CountUp,
-  "typography/rotate-words": RotatingWords,
-  "typography/blur-out-up": BlurOutUp,
-  "typography/mask-reveal": MaskReveal,
-  "typography/magnetic-chars": MagneticCharacters,
-  "typography/text-path-hint": CharStaggerHero,
-  "sections/faq-accordion": FAQAccordion,
-  "data/location-globe": LocationGlobe,
-  "buttons/fluid-glass-button": FluidGlassButton,
-  "backgrounds/cosmic-ray": CosmicRay,
-  "navigation/floating-dock": FloatingDock,
-  "forms/floating-label-input": FloatingLabelInput,
-  "utilities/cursor-spotlight": CursorSpotlight,
-  "layout/bento-grid": BentoGrid,
-  "cms/animated-tag-list": AnimatedTagList,
-  "embeds/browser-frame": BrowserFrame,
-  "carousels/coverflow-carousel": CoverflowCarousel,
-  "carousels/flip-book": FlipBook,
-  "cms/media-hover-list": MediaHoverList,
-  "utilities/mask-hover-reveal": MaskHoverReveal,
-  "interaction/cursor-pet": CursorPet,
-  "backgrounds/iridescence": Iridescence,
-  "layout/glass-panels": GlassPanels,
-  "interaction/gravity-gallery": GravityGallery,
-  "carousels/spatial-carousel": SpatialCarousel,
-  "backgrounds/pixel-snow": PixelSnow,
-  "data/thermal-heatmap": ThermalHeatmap,
-  "backgrounds/particle-engine": ParticleEngine,
-  "backgrounds/fluid-simulation": FluidSimulation,
-  "typography/particle-morph": ParticleMorph,
-  "sections/scroll-showcase": ScrollShowcase,
-  "utilities/compare-slider": CompareSlider,
-  "typography/scroll-reveal": ScrollReveal,
-  "cms/logo-marquee": LogoMarquee,
-  "carousels/focus-slice": FocusSliceCarousel,
-  "carousels/gallery-stack": GalleryStack,
-  "utilities/progressive-blur": ProgressiveBlur,
-  "cms/editorial-ticker": EditorialTicker,
-  "buttons/eye-follow-button": EyeFollowButton,
-  "carousels/fan-carousel": FanCarousel,
-  "buttons/border-beam-button": BorderBeamButton,
-  "carousels/panorama-carousel": PanoramaCarousel,
-  "carousels/depth-carousel": DepthCarousel,
-  "layout/glow-card": GlowCard,
-  "cms/scroll-gallery": ScrollGallery,
-  "interaction/task-runner": TaskRunnerCard,
-  "navigation/morph-navbar": MorphNavbar,
-  "sections/sticky-stack": StickyStack,
-  "typography/velocity-marquee": VelocityMarquee,
-  "carousels/spiral-slider": SpiralSlider,
-  "interaction/image-trail": ImageTrail,
-  "backgrounds/constellation": Constellation,
-  "navigation/gooey-menu": GooeyMenu,
-  "embeds/terminal-frame": TerminalFrame,
-  "forms/otp-input": OTPInput,
-  "carousels/swipe-deck": SwipeDeck,
-  "data/split-flap": SplitFlap,
-  "interaction/infinite-canvas": InfiniteCanvas,
-  "sections/device-scroll": DeviceScroll,
-  "sections/horizontal-scroll": HorizontalScrollGallery,
-  "interaction/tilt-card": ParallaxTiltCard,
-  "interaction/lanyard": Lanyard,
-  "navigation/command-menu": CommandPalette,
-  "typography/particle-text": ParticleText,
-  "layout/spotlight-grid": SpotlightCardGrid,
-  "sections/hero-parallax": HeroParallax,
-  "sections/scroll-timeline": ScrollTimeline,
-  "carousels/testimonial-stack": TestimonialStack,
-  "cms/expanding-panels": ExpandingPanels,
-  "backgrounds/prism": Prism,
-  "backgrounds/galaxy": Galaxy,
-  "backgrounds/faulty-terminal": FaultyTerminal,
-  "interaction/dot-field": DotField,
-  "interaction/ripple-distortion": RippleDistortion,
-  "interaction/swarm-cursor": SwarmCursor,
-  "interaction/halftone-reveal": HalftoneReveal,
-  "interaction/antigravity": Antigravity,
-  "interaction/fluid-glass": FluidGlass,
-  "backgrounds/molten-metal": MoltenMetal,
-  "backgrounds/web-threads": WebThreads,
-  "backgrounds/strands": Strands,
-  "backgrounds/beams": Beams,
-  "backgrounds/orb": Orb,
-  "backgrounds/pixel-blast": PixelBlast,
-  "data/world-map-connections": WorldMapConnections,
-  "interaction/cube-gallery": CubeGallery,
-  "interaction/cosmic-orb": CosmicOrb,
-  "interaction/gallery-tunnel": GalleryTunnel,
-  "interaction/blackhole": BlackHole,
+type PreviewComponent = ComponentType<Record<string, unknown>>;
+
+// The public components have distinct prop types. A matching MotionSpec supplies the
+// concrete props at this boundary. Each loader keeps its renderer out of the initial bundle.
+function preview<T extends object>(load: () => Promise<ComponentType<T>>) {
+  return lazy(async () => ({ default: (await load()) as PreviewComponent }));
+}
+
+export const registryComponents: Record<string, ReturnType<typeof preview>> = {
+  "backgrounds/guilloche-banknote": preview(() => import("@/registry/backgrounds/guilloche-banknote").then((module) => module.GuillocheBanknote)),
+  "backgrounds/tidal-caustics": preview(() => import("@/registry/backgrounds/tidal-caustics").then((module) => module.TidalCaustics)),
+  "backgrounds/solar-limb": preview(() => import("@/registry/backgrounds/solar-limb").then((module) => module.SolarLimb)),
+  "backgrounds/kiln-tiles": preview(() => import("@/registry/backgrounds/kiln-tiles").then((module) => module.KilnTiles)),
+  "backgrounds/vinyl-groove": preview(() => import("@/registry/backgrounds/vinyl-groove").then((module) => module.VinylGroove)),
+  "backgrounds/paper-switchbacks": preview(() => import("@/registry/backgrounds/paper-switchbacks").then((module) => module.PaperSwitchbacks)),
+  "typography/nib-trace": preview(() => import("@/registry/typography/nib-trace").then((module) => module.NibTrace)),
+  "typography/concertina-type": preview(() => import("@/registry/typography/concertina-type").then((module) => module.ConcertinaType)),
+  "typography/carbon-copies": preview(() => import("@/registry/typography/carbon-copies").then((module) => module.CarbonCopies)),
+  "typography/slit-film": preview(() => import("@/registry/typography/slit-film").then((module) => module.SlitFilm)),
+  "typography/registration-pass": preview(() => import("@/registry/typography/registration-pass").then((module) => module.RegistrationPass)),
+  "data/phase-portrait": preview(() => import("@/registry/data/phase-portrait").then((module) => module.PhasePortrait)),
+  "data/cascade-spectrum": preview(() => import("@/registry/data/cascade-spectrum").then((module) => module.CascadeSpectrum)),
+  "data/sweep-scope": preview(() => import("@/registry/data/sweep-scope").then((module) => module.SweepScope)),
+  "data/pendulum-choir": preview(() => import("@/registry/data/pendulum-choir").then((module) => module.PendulumChoir)),
+  "data/pulse-strip": preview(() => import("@/registry/data/pulse-strip").then((module) => module.PulseStrip)),
+  "forms/eclipse-switch": preview(() => import("@/registry/forms/eclipse-switch").then((module) => module.EclipseSwitch)),
+  "interaction/iris-diaphragm": preview(() => import("@/registry/interaction/iris-diaphragm").then((module) => module.IrisDiaphragm)),
+  "interaction/pigment-fan": preview(() => import("@/registry/interaction/pigment-fan").then((module) => module.PigmentFan)),
+  "interaction/louver-print": preview(() => import("@/registry/interaction/louver-print").then((module) => module.LouverPrint)),
+  "data/orbital-tracks": preview(() => import("@/registry/data/orbital-tracks").then((module) => module.OrbitalTracks)),
+  "backgrounds/meteor-shower": preview(() => import("@/registry/backgrounds/meteor-shower").then((module) => module.MeteorShower)),
+  "backgrounds/horizon-grid": preview(() => import("@/registry/backgrounds/horizon-grid").then((module) => module.HorizonGrid)),
+  "data/radial-gauge": preview(() => import("@/registry/data/radial-gauge").then((module) => module.RadialGauge)),
+  "data/signal-routing": preview(() => import("@/registry/data/signal-routing").then((module) => module.SignalRouting)),
+  "typography/rotating-seal": preview(() => import("@/registry/typography/rotating-seal").then((module) => module.RotatingSeal)),
+  "typography/marker-sweep": preview(() => import("@/registry/typography/marker-sweep").then((module) => module.MarkerSweep)),
+  "data/digit-reel": preview(() => import("@/registry/data/digit-reel").then((module) => module.DigitReel)),
+  "buttons/touch-ripple": preview(() => import("@/registry/buttons/touch-ripple").then((module) => module.TouchRipple)),
+  "buttons/magnetic-bookmark": preview(() => import("@/registry/buttons/magnetic-bookmark").then((module) => module.MagneticBookmark)),
+  "backgrounds/polar-curtain": preview(() => import("@/registry/backgrounds/polar-curtain").then((module) => module.PolarCurtain)),
+  "backgrounds/satin-loom": preview(() => import("@/registry/backgrounds/satin-loom").then((module) => module.SatinLoom)),
+  "backgrounds/contour-atlas": preview(() => import("@/registry/backgrounds/contour-atlas").then((module) => module.ContourAtlas)),
+  "backgrounds/plasma-inlay": preview(() => import("@/registry/backgrounds/plasma-inlay").then((module) => module.PlasmaInlay)),
+  "backgrounds/dither-basin": preview(() => import("@/registry/backgrounds/dither-basin").then((module) => module.DitherBasin)),
+  "typography/focus-finder": preview(() => import("@/registry/typography/focus-finder").then((module) => module.FocusFinder)),
+  "typography/glyph-matrix": preview(() => import("@/registry/typography/glyph-matrix").then((module) => module.GlyphMatrix)),
+  "typography/pressure-press": preview(() => import("@/registry/typography/pressure-press").then((module) => module.PressurePress)),
+  "typography/foil-impression": preview(() => import("@/registry/typography/foil-impression").then((module) => module.FoilImpression)),
+  "interaction/mosaic-exchange": preview(() => import("@/registry/interaction/mosaic-exchange").then((module) => module.MosaicExchange)),
+  "interaction/survey-sight": preview(() => import("@/registry/interaction/survey-sight").then((module) => module.SurveySight)),
+  "interaction/peel-label": preview(() => import("@/registry/interaction/peel-label").then((module) => module.PeelLabel)),
+  "layout/arc-frame": preview(() => import("@/registry/layout/arc-frame").then((module) => module.ArcFrame)),
+  "buttons/spark-stamp": preview(() => import("@/registry/buttons/spark-stamp").then((module) => module.SparkStamp)),
+  "layout/archive-pocket": preview(() => import("@/registry/layout/archive-pocket").then((module) => module.ArchivePocket)),
+  "navigation/proof-sequence": preview(() => import("@/registry/navigation/proof-sequence").then((module) => module.ProofSequence)),
+  "forms/tension-fader": preview(() => import("@/registry/forms/tension-fader").then((module) => module.TensionFader)),
+  "forms/palette-bloom": preview(() => import("@/registry/forms/palette-bloom").then((module) => module.PaletteBloom)),
+  "layout/edition-wall": preview(() => import("@/registry/layout/edition-wall").then((module) => module.EditionWall)),
+  "interaction/shear-print": preview(() => import("@/registry/interaction/shear-print").then((module) => module.ShearPrint)),
+  "typography/fade-up": preview(() => import("@/registry/typography/fade-up").then((module) => module.FadeUpText)),
+  "typography/blur-in": preview(() => import("@/registry/typography/blur-in").then((module) => module.BlurInText)),
+  "typography/typewriter": preview(() => import("@/registry/typography/typewriter").then((module) => module.TypewriterText)),
+  "typography/gradient-flow": preview(() => import("@/registry/typography/gradient-flow").then((module) => module.AnimatedGradient)),
+  "typography/shiny-text": preview(() => import("@/registry/typography/shiny-text").then((module) => module.ShinyText)),
+  "typography/jitter": preview(() => import("@/registry/typography/jitter").then((module) => module.JitterText)),
+  "typography/split-reveal": preview(() => import("@/registry/typography/split-reveal").then((module) => module.SplitReveal)),
+  "typography/shuffle": preview(() => import("@/registry/typography/shuffle").then((module) => module.ShuffleText)),
+  "typography/scramble-hover": preview(() => import("@/registry/typography/scramble-hover").then((module) => module.ScrambleOnHover)),
+  "typography/wave": preview(() => import("@/registry/typography/wave").then((module) => module.WaveText)),
+  "typography/glitch": preview(() => import("@/registry/typography/glitch").then((module) => module.GlitchText)),
+  "typography/counter": preview(() => import("@/registry/typography/counter").then((module) => module.CountUp)),
+  "typography/rotate-words": preview(() => import("@/registry/typography/rotate-words").then((module) => module.RotatingWords)),
+  "typography/blur-out-up": preview(() => import("@/registry/typography/blur-out-up").then((module) => module.BlurOutUp)),
+  "typography/mask-reveal": preview(() => import("@/registry/typography/mask-reveal").then((module) => module.MaskReveal)),
+  "typography/magnetic-chars": preview(() => import("@/registry/typography/magnetic-chars").then((module) => module.MagneticCharacters)),
+  "typography/text-path-hint": preview(() => import("@/registry/typography/text-path-hint").then((module) => module.CharStaggerHero)),
+  "sections/faq-accordion": preview(() => import("@/registry/sections/faq-accordion").then((module) => module.FAQAccordion)),
+  "data/location-globe": preview(() => import("@/registry/data/location-globe").then((module) => module.LocationGlobe)),
+  "buttons/fluid-glass-button": preview(() => import("@/registry/buttons/fluid-glass-button").then((module) => module.FluidGlassButton)),
+  "backgrounds/cosmic-ray": preview(() => import("@/registry/backgrounds/cosmic-ray").then((module) => module.CosmicRay)),
+  "navigation/floating-dock": preview(() => import("@/registry/navigation/floating-dock").then((module) => module.FloatingDock)),
+  "forms/floating-label-input": preview(() => import("@/registry/forms/floating-label-input").then((module) => module.FloatingLabelInput)),
+  "utilities/cursor-spotlight": preview(() => import("@/registry/utilities/cursor-spotlight").then((module) => module.CursorSpotlight)),
+  "layout/bento-grid": preview(() => import("@/registry/layout/bento-grid").then((module) => module.BentoGrid)),
+  "cms/animated-tag-list": preview(() => import("@/registry/cms/animated-tag-list").then((module) => module.AnimatedTagList)),
+  "embeds/browser-frame": preview(() => import("@/registry/embeds/browser-frame").then((module) => module.BrowserFrame)),
+  "carousels/coverflow-carousel": preview(() => import("@/registry/carousels/coverflow-carousel").then((module) => module.CoverflowCarousel)),
+  "carousels/flip-book": preview(() => import("@/registry/carousels/flip-book").then((module) => module.FlipBook)),
+  "cms/media-hover-list": preview(() => import("@/registry/cms/media-hover-list").then((module) => module.MediaHoverList)),
+  "utilities/mask-hover-reveal": preview(() => import("@/registry/utilities/mask-hover-reveal").then((module) => module.MaskHoverReveal)),
+  "interaction/cursor-pet": preview(() => import("@/registry/interaction/cursor-pet").then((module) => module.CursorPet)),
+  "backgrounds/iridescence": preview(() => import("@/registry/backgrounds/iridescence").then((module) => module.Iridescence)),
+  "layout/glass-panels": preview(() => import("@/registry/layout/glass-panels").then((module) => module.GlassPanels)),
+  "interaction/gravity-gallery": preview(() => import("@/registry/interaction/gravity-gallery").then((module) => module.GravityGallery)),
+  "carousels/spatial-carousel": preview(() => import("@/registry/carousels/spatial-carousel").then((module) => module.SpatialCarousel)),
+  "backgrounds/pixel-snow": preview(() => import("@/registry/backgrounds/pixel-snow").then((module) => module.PixelSnow)),
+  "data/thermal-heatmap": preview(() => import("@/registry/data/thermal-heatmap").then((module) => module.ThermalHeatmap)),
+  "backgrounds/particle-engine": preview(() => import("@/registry/backgrounds/particle-engine").then((module) => module.ParticleEngine)),
+  "backgrounds/fluid-simulation": preview(() => import("@/registry/backgrounds/fluid-simulation").then((module) => module.FluidSimulation)),
+  "typography/particle-morph": preview(() => import("@/registry/typography/particle-morph").then((module) => module.ParticleMorph)),
+  "sections/scroll-showcase": preview(() => import("@/registry/sections/scroll-showcase").then((module) => module.ScrollShowcase)),
+  "utilities/compare-slider": preview(() => import("@/registry/utilities/compare-slider").then((module) => module.CompareSlider)),
+  "typography/scroll-reveal": preview(() => import("@/registry/typography/scroll-reveal").then((module) => module.ScrollReveal)),
+  "cms/logo-marquee": preview(() => import("@/registry/cms/logo-marquee").then((module) => module.LogoMarquee)),
+  "carousels/focus-slice": preview(() => import("@/registry/carousels/focus-slice").then((module) => module.FocusSliceCarousel)),
+  "carousels/gallery-stack": preview(() => import("@/registry/carousels/gallery-stack").then((module) => module.GalleryStack)),
+  "utilities/progressive-blur": preview(() => import("@/registry/utilities/progressive-blur").then((module) => module.ProgressiveBlur)),
+  "cms/editorial-ticker": preview(() => import("@/registry/cms/editorial-ticker").then((module) => module.EditorialTicker)),
+  "buttons/eye-follow-button": preview(() => import("@/registry/buttons/eye-follow-button").then((module) => module.EyeFollowButton)),
+  "carousels/fan-carousel": preview(() => import("@/registry/carousels/fan-carousel").then((module) => module.FanCarousel)),
+  "buttons/border-beam-button": preview(() => import("@/registry/buttons/border-beam-button").then((module) => module.BorderBeamButton)),
+  "carousels/panorama-carousel": preview(() => import("@/registry/carousels/panorama-carousel").then((module) => module.PanoramaCarousel)),
+  "carousels/depth-carousel": preview(() => import("@/registry/carousels/depth-carousel").then((module) => module.DepthCarousel)),
+  "layout/glow-card": preview(() => import("@/registry/layout/glow-card").then((module) => module.GlowCard)),
+  "cms/scroll-gallery": preview(() => import("@/registry/cms/scroll-gallery").then((module) => module.ScrollGallery)),
+  "interaction/task-runner": preview(() => import("@/registry/interaction/task-runner").then((module) => module.TaskRunnerCard)),
+  "navigation/morph-navbar": preview(() => import("@/registry/navigation/morph-navbar").then((module) => module.MorphNavbar)),
+  "sections/sticky-stack": preview(() => import("@/registry/sections/sticky-stack").then((module) => module.StickyStack)),
+  "typography/velocity-marquee": preview(() => import("@/registry/typography/velocity-marquee").then((module) => module.VelocityMarquee)),
+  "carousels/spiral-slider": preview(() => import("@/registry/carousels/spiral-slider").then((module) => module.SpiralSlider)),
+  "interaction/image-trail": preview(() => import("@/registry/interaction/image-trail").then((module) => module.ImageTrail)),
+  "backgrounds/constellation": preview(() => import("@/registry/backgrounds/constellation").then((module) => module.Constellation)),
+  "navigation/gooey-menu": preview(() => import("@/registry/navigation/gooey-menu").then((module) => module.GooeyMenu)),
+  "embeds/terminal-frame": preview(() => import("@/registry/embeds/terminal-frame").then((module) => module.TerminalFrame)),
+  "forms/otp-input": preview(() => import("@/registry/forms/otp-input").then((module) => module.OTPInput)),
+  "carousels/swipe-deck": preview(() => import("@/registry/carousels/swipe-deck").then((module) => module.SwipeDeck)),
+  "data/split-flap": preview(() => import("@/registry/data/split-flap").then((module) => module.SplitFlap)),
+  "interaction/infinite-canvas": preview(() => import("@/registry/interaction/infinite-canvas").then((module) => module.InfiniteCanvas)),
+  "sections/device-scroll": preview(() => import("@/registry/sections/device-scroll").then((module) => module.DeviceScroll)),
+  "sections/horizontal-scroll": preview(() => import("@/registry/sections/horizontal-scroll").then((module) => module.HorizontalScrollGallery)),
+  "interaction/tilt-card": preview(() => import("@/registry/interaction/tilt-card").then((module) => module.ParallaxTiltCard)),
+  "interaction/lanyard": preview(() => import("@/registry/interaction/lanyard").then((module) => module.Lanyard)),
+  "navigation/command-menu": preview(() => import("@/registry/navigation/command-menu").then((module) => module.CommandPalette)),
+  "typography/particle-text": preview(() => import("@/registry/typography/particle-text").then((module) => module.ParticleText)),
+  "layout/spotlight-grid": preview(() => import("@/registry/layout/spotlight-grid").then((module) => module.SpotlightCardGrid)),
+  "sections/hero-parallax": preview(() => import("@/registry/sections/hero-parallax").then((module) => module.HeroParallax)),
+  "sections/scroll-timeline": preview(() => import("@/registry/sections/scroll-timeline").then((module) => module.ScrollTimeline)),
+  "carousels/testimonial-stack": preview(() => import("@/registry/carousels/testimonial-stack").then((module) => module.TestimonialStack)),
+  "cms/expanding-panels": preview(() => import("@/registry/cms/expanding-panels").then((module) => module.ExpandingPanels)),
+  "backgrounds/prism": preview(() => import("@/registry/backgrounds/prism").then((module) => module.Prism)),
+  "backgrounds/galaxy": preview(() => import("@/registry/backgrounds/galaxy").then((module) => module.Galaxy)),
+  "backgrounds/faulty-terminal": preview(() => import("@/registry/backgrounds/faulty-terminal").then((module) => module.FaultyTerminal)),
+  "interaction/dot-field": preview(() => import("@/registry/interaction/dot-field").then((module) => module.DotField)),
+  "interaction/ripple-distortion": preview(() => import("@/registry/interaction/ripple-distortion").then((module) => module.RippleDistortion)),
+  "interaction/swarm-cursor": preview(() => import("@/registry/interaction/swarm-cursor").then((module) => module.SwarmCursor)),
+  "interaction/halftone-reveal": preview(() => import("@/registry/interaction/halftone-reveal").then((module) => module.HalftoneReveal)),
+  "interaction/antigravity": preview(() => import("@/registry/interaction/antigravity").then((module) => module.Antigravity)),
+  "interaction/fluid-glass": preview(() => import("@/registry/interaction/fluid-glass").then((module) => module.FluidGlass)),
+  "backgrounds/molten-metal": preview(() => import("@/registry/backgrounds/molten-metal").then((module) => module.MoltenMetal)),
+  "backgrounds/web-threads": preview(() => import("@/registry/backgrounds/web-threads").then((module) => module.WebThreads)),
+  "backgrounds/strands": preview(() => import("@/registry/backgrounds/strands").then((module) => module.Strands)),
+  "backgrounds/beams": preview(() => import("@/registry/backgrounds/beams").then((module) => module.Beams)),
+  "backgrounds/orb": preview(() => import("@/registry/backgrounds/orb").then((module) => module.Orb)),
+  "backgrounds/pixel-blast": preview(() => import("@/registry/backgrounds/pixel-blast").then((module) => module.PixelBlast)),
+  "data/world-map-connections": preview(() => import("@/registry/data/world-map-connections").then((module) => module.WorldMapConnections)),
+  "interaction/cube-gallery": preview(() => import("@/registry/interaction/cube-gallery").then((module) => module.CubeGallery)),
+  "interaction/cosmic-orb": preview(() => import("@/registry/interaction/cosmic-orb").then((module) => module.CosmicOrb)),
+  "interaction/gallery-tunnel": preview(() => import("@/registry/interaction/gallery-tunnel").then((module) => module.GalleryTunnel)),
+  "interaction/blackhole": preview(() => import("@/registry/interaction/blackhole").then((module) => module.BlackHole)),
 };

@@ -1,166 +1,232 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import type { MotionSpec, ParamDef } from "@/lib/spec";
-import { defaultParamValues, type ParamValues } from "@/lib/codegen";
+import { defaultParamValues, generateUsageCode, type ParamValues } from "@/lib/codegen";
+import { needsPreviewHeight } from "@/lib/library";
+import { CATEGORIES } from "@/lib/categories";
 import { ParamControls } from "@/components/studio/param-controls";
+import { CopyButton } from "@/components/studio/copy-button";
+import { RegistryPreview } from "@/components/site/registry-preview";
 import { cn } from "@/lib/cn";
 import { useMounted } from "@/lib/use-mounted";
 
-const tocIds = ["preview", "controls", "reference", "installation", "cli", "manual", "source"] as const;
-
 export function DetailView({
   spec,
-  source,
+  targets,
+  componentName,
+  devDependencies = [],
 }: {
   spec: MotionSpec;
-  source: string;
-  sourceHtml: string | null;
+  targets: string[];
+  componentName: string;
+  devDependencies?: string[];
 }) {
-  const [values, setValues] = useState<ParamValues>(defaultParamValues(spec));
+  const [values, setValues] = useState<ParamValues>(() => defaultParamValues(spec));
   const [replayKey, setReplayKey] = useState(0);
-  const [gridBg, setGridBg] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [Preview, setPreview] = useState<ComponentType<Record<string, unknown>> | null>(null);
-  const [activeSection, setActiveSection] = useState<(typeof tocIds)[number]>("preview");
-  const [tocIndicator, setTocIndicator] = useState({ top: 0, height: 0 });
-  const tocNavRef = useRef<HTMLElement>(null);
-  const tocLinkRefs = useRef(new Map<(typeof tocIds)[number], HTMLAnchorElement>());
+  const [grid, setGrid] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const mounted = useMounted();
-  const registryUrl = `${mounted ? window.location.origin : "<deployment-url>"}/${spec.install.registryPath}`;
-  const installCommand = `pnpm dlx shadcn@latest add ${registryUrl}`;
-  async function copy(value: string, id: string) {
-    await navigator.clipboard.writeText(value);
-    setCopiedId(id);
-    window.setTimeout(() => setCopiedId(null), 1400);
-  }
-
-  useEffect(() => {
-    let active = true;
-    import(`../../registry/${spec.category}/${spec.slug}`)
-      .then((module) => {
-        const component = Object.values(module).find((value): value is ComponentType<Record<string, unknown>> => typeof value === "function");
-        if (active && component) setPreview(() => component);
-      })
-      .catch(() => active && setPreview(null));
-    return () => { active = false; };
-  }, [spec.category, spec.slug]);
-
-  useEffect(() => {
-    const updateActiveSection = () => {
-      const next = tocIds.reduce<(typeof tocIds)[number]>((current, id) => {
-        const element = document.getElementById(id);
-        return element && element.getBoundingClientRect().top <= 176 ? id : current;
-      }, "preview");
-      setActiveSection((current) => current === next ? current : next);
-    };
-    const frame = window.requestAnimationFrame(updateActiveSection);
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
-    };
-  }, []);
-
-  useEffect(() => {
-    let measurementFrame = 0;
-    const frame = window.requestAnimationFrame(() => {
-      measurementFrame = window.requestAnimationFrame(() => {
-        const nav = tocNavRef.current;
-        const link = tocLinkRefs.current.get(activeSection);
-        if (!nav || !link) return;
-        const navBounds = nav.getBoundingClientRect();
-        const linkBounds = link.getBoundingClientRect();
-        setTocIndicator({ top: linkBounds.top - navBounds.top, height: linkBounds.height });
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.cancelAnimationFrame(measurementFrame);
-    };
-  }, [activeSection]);
-
-  const registerTocLink = (id: (typeof tocIds)[number], element: HTMLAnchorElement | null) => {
-    if (element) tocLinkRefs.current.set(id, element);
-    else tocLinkRefs.current.delete(id);
-  };
+  const id = `${spec.category}/${spec.slug}`;
+  const category = CATEGORIES.find((item) => item.slug === spec.category)?.label ?? spec.category;
+  const command = `pnpm dlx shadcn@latest add ${mounted ? window.location.origin : "<site-url>"}/${spec.install.registryPath}`;
+  const usage = generateUsageCode(spec, values, componentName, { includeDefaults: true });
+  const isScrollable = spec.trigger === "scroll" && spec.category === "sections";
 
   return (
-    <div className="min-h-full bg-background">
-      <div className="mx-auto grid w-full max-w-[1280px] gap-10 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,780px)_180px] lg:justify-center lg:px-6 lg:py-12">
-        <article className="min-w-0">
-          <header className="border-b border-border pb-8">
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-              Components / {spec.category} / {spec.trigger}
-            </p>
-            <h1 className="text-4xl font-semibold leading-[0.98] tracking-[-0.06em] text-foreground sm:text-5xl">{spec.name}</h1>
-            <p className="mt-5 max-w-2xl text-[15px] leading-7 text-muted-foreground">{spec.description}</p>
-            <div className="mt-6 flex flex-wrap gap-2 font-mono text-[11px]">
-              <span className="rounded-md border border-border px-2.5 py-1 text-foreground/80">{spec.trigger} trigger</span>
-              <span className="rounded-md border border-border px-2.5 py-1 text-muted-foreground">{spec.status}</span>
-              {spec.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-md border border-border px-2.5 py-1 text-muted-foreground">#{tag}</span>)}
+    <article className="mx-auto w-full max-w-[1140px] px-4 py-8 sm:px-8 sm:py-12">
+      <header className="pb-7">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-2 font-mono text-xs text-muted-foreground">
+          <Link href="/components" className="hover:text-accent">Components</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/docs/${spec.category}`} className="hover:text-accent">{category}</Link>
+        </nav>
+        <h1 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">{spec.name}</h1>
+        <p className="mt-3 max-w-2xl text-pretty text-base leading-7 text-muted-foreground">{spec.description}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+          <a className="rounded-md bg-accent px-3 py-2 font-semibold text-accent-foreground hover:opacity-85" href="#installation">Install component</a>
+          <a className="rounded-md border border-border px-3 py-2 font-medium hover:border-accent hover:text-accent" href="#usage">View usage</a>
+          {spec.status === "beta" && <span className="rounded-md border border-border px-2 py-1 font-mono text-muted-foreground">Beta</span>}
+        </div>
+      </header>
+
+      <section id="preview" aria-labelledby="preview-title" className="scroll-mt-20 overflow-clip rounded-2xl border border-border">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2">
+          <h2 id="preview-title" className="text-sm font-semibold">Live preview</h2>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" aria-pressed={grid} onClick={() => setGrid(!grid)} className="orbit-control">Grid</button>
+            <button type="button" onClick={() => setPlaying(!playing)} className="orbit-control">{playing ? "Stop" : "Play"}</button>
+            <button type="button" onClick={() => { setReplayKey(replayKey + 1); setPlaying(true); }} className="orbit-control">Replay</button>
+          </div>
+        </div>
+        <div className={cn(
+          "dark relative isolate bg-[#111116] text-zinc-100",
+          grid && "orbit-preview-grid",
+          isScrollable ? "min-h-80" : "flex min-h-80 items-center justify-center overflow-hidden p-4 sm:min-h-[420px] sm:p-6"
+        )}>
+          {mounted && playing ? (
+            <div className={cn("min-w-0 w-full", isScrollable ? "relative" : "orbit-preview-content flex items-center justify-center", needsPreviewHeight(spec) && "h-[320px] sm:h-[380px]")}>
+              <RegistryPreview
+                key={replayKey}
+                id={id}
+                values={{ ...spec.demo, ...values }}
+                loading={<PreviewStatus>Loading preview…</PreviewStatus>}
+                unavailable={<PreviewStatus>Preview unavailable</PreviewStatus>}
+              />
             </div>
-          </header>
+          ) : <PreviewStatus>{playing ? "Loading preview…" : "Preview stopped"}</PreviewStatus>}
+        </div>
+        {(spec.triggerNote || isScrollable) && (
+          <p className="border-t border-border px-4 py-2.5 text-sm text-muted-foreground">
+            {spec.triggerNote ?? "Scroll through the page to see the effect."}
+          </p>
+        )}
+      </section>
 
-          <section id="preview" className="scroll-mt-20 pt-10" aria-labelledby="preview-title">
-            <SectionTitle eyebrow="Live preview" id="preview-title">See it in motion</SectionTitle>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">The preview is interactive. Adjust the values below to tune the component before adding it to your project.</p>
-            <div className="relative mt-6 overflow-hidden rounded-2xl border border-border bg-[#111116]">
-              <div className="flex items-center justify-between border-b border-border px-4 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                <span>ORBIT / playground</span>
-                <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setGridBg((value) => !value)} className={cn("rounded-md border border-border px-2 py-1 transition-colors hover:text-foreground", gridBg && "border-accent text-accent")}>Grid</button>
-                  <button type="button" onClick={() => setReplayKey((key) => key + 1)} className="rounded-md border border-border px-2 py-1 transition-colors hover:text-foreground">Replay</button>
-                </div>
-              </div>
-              <div className={cn("flex min-h-[320px] items-center justify-center overflow-hidden p-6 sm:min-h-[460px]", gridBg && "mk-preview-grid")}>
-                {Preview ? (
-                  spec.category === "backgrounds" ? <div className="h-[360px] w-full sm:h-[420px]"><Preview key={replayKey} {...spec.demo} {...values} /></div> : <Preview key={replayKey} {...spec.demo} {...values} />
-                ) : <span className="text-sm text-muted-foreground">Preview unavailable</span>}
-              </div>
-            </div>
-          </section>
-
-          <section id="controls" className="scroll-mt-20 border-t border-border pt-10 mt-12" aria-labelledby="controls-title">
-            <SectionTitle eyebrow="Properties" id="controls-title">Customize</SectionTitle>
-            <div className="mt-6">
-              <div className="mb-5 flex items-center justify-between gap-4"><p className="text-sm text-muted-foreground">Changes update the live preview immediately.</p><button type="button" onClick={() => setValues(defaultParamValues(spec))} className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">Reset values</button></div>
-              {spec.params.length ? <ParamControls params={spec.params} values={values} onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))} grid /> : <p className="text-sm text-muted-foreground">This component has no adjustable properties.</p>}
-            </div>
-          </section>
-
-          <section id="reference" className="scroll-mt-20 border-t border-border pt-10 mt-12" aria-labelledby="reference-title">
-            <SectionTitle eyebrow="Reference" id="reference-title">Props</SectionTitle>
-            <div className="mt-6 overflow-x-auto rounded-xl border border-border">
-              <table className="min-w-[620px] w-full border-collapse text-left text-sm"><thead className="bg-muted text-xs uppercase tracking-[0.08em] text-muted-foreground"><tr><th className="px-4 py-3 font-medium">Prop</th><th className="px-4 py-3 font-medium">Control</th><th className="px-4 py-3 font-medium">Default</th><th className="px-4 py-3 font-medium">Description</th></tr></thead><tbody>{spec.params.map((param) => <ParamRow key={param.key} param={param} />)}</tbody></table>
-            </div>
-          </section>
-
-          <section id="installation" className="scroll-mt-20 border-t border-border pt-10 mt-12" aria-labelledby="installation-title">
-            <SectionTitle eyebrow="Get started" id="installation-title">Installation</SectionTitle>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">Install from the registry, or add the component source manually when you need complete control over the file structure.</p>
-
-            <div id="cli" className="scroll-mt-20 mt-8"><h3 className="text-lg font-semibold text-foreground">CLI</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Run this command from the root of your project.</p><CodePanel label="terminal" value={installCommand} copied={copiedId === "cli"} onCopy={() => copy(installCommand, "cli")} /></div>
-
-            <div id="manual" className="scroll-mt-20 mt-10"><h3 className="text-lg font-semibold text-foreground">Manual</h3><ol className="mt-6 space-y-7 border-l border-border pl-6"><DocStep number="01" title="Create the component file">Create <code className="rounded bg-muted px-1.5 py-1 font-mono text-xs">{`components/orbit/${spec.slug}.tsx`}</code> in your project.</DocStep><DocStep number="02" title="Paste the source"><span>Copy the source below into the new file, then install the listed dependencies if your package manager requests them.</span></DocStep><DocStep number="03" title="Import and place it"><code className="rounded bg-muted px-1.5 py-1 font-mono text-xs">{`<${spec.name} />`}</code> is ready to place in a page, section, or component shell.</DocStep></ol></div>
-
-            <div id="source" className="scroll-mt-20 mt-8"><h3 className="text-lg font-semibold text-foreground">Source code</h3><CodePanel label={`${spec.slug}.tsx`} value={source} copied={copiedId === "source"} onCopy={() => copy(source, "source")} tall /></div>
-          </section>
-        </article>
-
-        <aside className="hidden lg:block">
-          <nav ref={tocNavRef} aria-label="On this page" className="relative sticky top-24 border-l border-border pl-5"><span aria-hidden="true" style={{ transform: `translateY(${tocIndicator.top}px)`, height: `${tocIndicator.height}px` }} className="absolute -left-px top-0 w-px bg-foreground transition-[transform,height] duration-300 ease-out motion-reduce:transition-none" /><p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">On this page</p><div className="flex flex-col gap-3 text-sm"><TocLink id="preview" activeSection={activeSection} registerRef={registerTocLink}>Live preview</TocLink><TocLink id="controls" activeSection={activeSection} registerRef={registerTocLink}>Customize</TocLink><TocLink id="reference" activeSection={activeSection} registerRef={registerTocLink}>Props</TocLink><TocLink id="installation" activeSection={activeSection} registerRef={registerTocLink}>Installation</TocLink><div className="-mt-1 flex flex-col gap-2 border-l border-border pl-3 text-xs"><TocLink id="cli" activeSection={activeSection} registerRef={registerTocLink} nested>CLI</TocLink><TocLink id="manual" activeSection={activeSection} registerRef={registerTocLink} nested>Manual</TocLink><TocLink id="source" activeSection={activeSection} registerRef={registerTocLink} nested>Source code</TocLink></div></div><div className="mt-10 border-t border-border pt-5 font-mono text-[11px] leading-5 text-muted-foreground"><p>Dependencies</p><p className="mt-1 text-foreground">{spec.dependencies.length ? spec.dependencies.join(", ") : "None"}</p></div></nav>
-        </aside>
+      <div className="mt-9 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section id="controls" aria-labelledby="controls-title" className="min-w-0 scroll-mt-20">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="controls-title" className="text-2xl font-semibold tracking-tight">Customize</h2>
+            {spec.params.length > 0 && <button type="button" onClick={() => setValues(defaultParamValues(spec))} className="orbit-control">Reset values</button>}
+          </div>
+          {spec.params.length > 0 ? (
+            <ParamControls params={spec.params} values={values} onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))} grid />
+          ) : <p className="text-sm text-muted-foreground">This component has no adjustable properties.</p>}
+        </section>
+        <section id="usage" aria-labelledby="usage-title" className="min-w-0 scroll-mt-20 xl:sticky xl:top-20">
+          <h2 id="usage-title" className="mb-4 text-2xl font-semibold tracking-tight">Usage</h2>
+          <CodePanel label="React · TSX" value={usage} />
+          <p className="mt-3 text-sm text-muted-foreground">The snippet updates as you adjust the preview settings.</p>
+        </section>
       </div>
+
+      <section id="installation" aria-labelledby="installation-title" className="mt-12 scroll-mt-20 border-t border-border pt-8">
+        <h2 id="installation-title" className="text-2xl font-semibold tracking-tight">Installation</h2>
+        <h3 id="cli" className="mt-5 scroll-mt-20 font-semibold">CLI</h3>
+        <p className="mb-3 mt-1 text-sm text-muted-foreground">Run this command from the root of your shadcn project.</p>
+        <CodePanel label="Terminal" value={command} />
+        <h3 id="manual" className="mt-6 scroll-mt-20 font-semibold">Manual</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Copy each source file into the path shown below.</p>
+        {spec.dependencies.length > 0 && (
+          <div className="mt-3">
+            <CodePanel label="Dependencies" value={[
+              `pnpm add ${spec.dependencies.join(" ")}`,
+              ...(devDependencies.length ? [`pnpm add -D ${devDependencies.join(" ")}`] : []),
+            ].join("\n")} />
+          </div>
+        )}
+        <ManualSource id={id} targets={targets} registryPath={spec.install.registryPath} />
+      </section>
+
+      <section id="reference" aria-labelledby="reference-title" className="mt-12 scroll-mt-20 border-t border-border pt-8">
+        <h2 id="reference-title" className="text-2xl font-semibold tracking-tight">Props and accessibility</h2>
+        {spec.params.length > 0 && (
+          <div tabIndex={0} role="region" aria-label="Component props" className="mt-4 overflow-x-auto rounded-xl border border-border">
+            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+              <thead className="bg-muted text-xs text-muted-foreground">
+                <tr>{["Prop", "Control", "Default", "Values"].map((label) => <th key={label} scope="col" className="px-4 py-3 font-medium">{label}</th>)}</tr>
+              </thead>
+              <tbody>
+                {spec.params.map((param) => (
+                  <tr key={param.key} className="border-t border-border text-muted-foreground">
+                    <th scope="row" className="px-4 py-3 font-mono text-xs font-medium text-foreground">{param.key}</th>
+                    <td className="px-4 py-3">{param.control}</td>
+                    <td className="px-4 py-3 font-mono text-xs">{String(param.default)}</td>
+                    <td className="px-4 py-3 text-xs">{describe(param)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="mt-5 max-w-2xl text-sm leading-6 text-muted-foreground">
+          <h3 className="font-semibold text-foreground">Reduced motion</h3>
+          <p>{spec.a11y.reducedMotion}</p>
+          {spec.a11y.notes?.map((note) => <p key={note} className="mt-1">{note}</p>)}
+          {spec.credits && (
+            <p className="mt-3">
+              {spec.credits.author && <span>{spec.credits.author} </span>}
+              {spec.credits.inspiredBy && <>Inspired by {spec.credits.inspirationUrl
+                ? <a className="underline underline-offset-2" href={spec.credits.inspirationUrl}>{spec.credits.inspiredBy}</a>
+                : spec.credits.inspiredBy}</>}
+              {spec.credits.license && <span> {spec.credits.license}</span>}
+            </p>
+          )}
+        </div>
+      </section>
+    </article>
+  );
+}
+
+interface SourceBundle {
+  files: { target: string; content: string }[];
+  highlighted: string;
+}
+
+function ManualSource({ id, targets, registryPath }: { id: string; targets: string[]; registryPath: string }) {
+  const [bundle, setBundle] = useState<SourceBundle | null>(null);
+  const [failed, setFailed] = useState(false);
+  const requested = useRef(false);
+
+  async function load() {
+    if (requested.current) return;
+    requested.current = true;
+    setFailed(false);
+    try {
+      const response = await fetch(`/docs/${id}/source`);
+      if (!response.ok) throw new Error("Source unavailable");
+      setBundle(await response.json());
+    } catch {
+      requested.current = false;
+      setFailed(true);
+    }
+  }
+
+  return (
+    <div id="source" className="mt-4 space-y-3 scroll-mt-20">
+      {targets.map((target, index) => (
+        <details key={target} onToggle={(event) => { if (event.currentTarget.open) void load(); }}
+          className="overflow-hidden rounded-xl border border-border bg-card">
+          <summary className="cursor-pointer break-all px-4 py-3 font-mono text-xs hover:text-accent">{target}</summary>
+          {bundle ? (
+            <CodePanel label={target.split("/").at(-1) ?? target} value={bundle.files[index].content}
+              html={index === 0 ? bundle.highlighted : undefined} />
+          ) : failed ? (
+            <div className="flex items-center gap-3 p-4 text-sm">
+              <span role="status">Source could not be loaded.</span>
+              <button type="button" className="orbit-control" onClick={load}>Retry</button>
+              <a href={`/${registryPath}`} className="underline">Open registry JSON</a>
+            </div>
+          ) : <p role="status" className="p-4 text-sm text-muted-foreground">Loading source…</p>}
+        </details>
+      ))}
+      <noscript><a href={`/${registryPath}`} className="underline">Open source in registry JSON</a></noscript>
     </div>
   );
 }
 
-function SectionTitle({ eyebrow, id, children }: { eyebrow: string; id: string; children: React.ReactNode }) { return <div><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">{eyebrow}</p><h2 id={id} className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">{children}</h2></div>; }
-function TocLink({ id, activeSection, registerRef, nested = false, children }: { id: (typeof tocIds)[number]; activeSection: (typeof tocIds)[number]; registerRef: (id: (typeof tocIds)[number], element: HTMLAnchorElement | null) => void; nested?: boolean; children: React.ReactNode }) { const active = id === activeSection; return <a ref={(element) => registerRef(id, element)} href={`#${id}`} aria-current={active ? "location" : undefined} className={cn("transition-colors", nested ? "text-muted-foreground" : "text-muted-foreground", active ? "font-medium text-foreground" : "hover:text-foreground")}>{children}</a>; }
-function DocStep({ number, title, children }: { number: string; title: string; children: React.ReactNode }) { return <li className="relative list-none"><span className="absolute -left-[2.45rem] top-0 grid size-7 place-items-center rounded-full border border-border bg-background font-mono text-[10px] text-muted-foreground">{number}</span><h3 className="font-medium text-foreground">{title}</h3><div className="mt-2 text-sm leading-6 text-muted-foreground">{children}</div></li>; }
-function CodePanel({ label, value, copied, onCopy, tall = false }: { label: string; value: string; copied: boolean; onCopy: () => void; tall?: boolean }) { return <div className="mt-4 overflow-hidden rounded-xl border border-border bg-[#19191e]"><div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3 font-mono text-[11px] text-muted-foreground"><span>{label}</span><button type="button" onClick={onCopy} className="rounded-md border border-border px-2.5 py-1 text-foreground transition-colors hover:border-accent hover:text-accent">{copied ? "Copied" : "Copy"}</button></div><pre className={cn("overflow-auto p-4 font-mono text-xs leading-6 text-[#d8d7df]", tall ? "max-h-[32rem]" : "max-h-40")}><code>{value}</code></pre></div>; }
-function ParamRow({ param }: { param: ParamDef }) { return <tr className="border-t border-border text-muted-foreground"><td className="px-4 py-3 font-mono text-xs text-foreground">{param.key}</td><td className="px-4 py-3"><code className="rounded bg-muted px-1.5 py-1 text-xs">{param.control}</code></td><td className="px-4 py-3 font-mono text-xs">{String(param.default)}</td><td className="px-4 py-3 text-xs leading-5">{describe(param)}</td></tr>; }
-function describe(param: ParamDef) { if (param.control === "slider") return `Adjust ${param.label.toLowerCase()} from ${param.min} to ${param.max}${param.unit ?? ""}.`; if (param.control === "toggle") return `Enable or disable ${param.label.toLowerCase()}.`; if (param.control === "select") return `Choose the ${param.label.toLowerCase()} option.`; return `Set the ${param.label.toLowerCase()} value.`; }
+function PreviewStatus({ children }: { children: React.ReactNode }) {
+  return <p role="status" className="grid min-h-80 place-items-center text-sm text-zinc-300">{children}</p>;
+}
+
+function CodePanel({ label, value, html }: { label: string; value: string; html?: string }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/50 px-3 py-2 font-mono text-xs text-muted-foreground">
+        <span>{label}</span><CopyButton text={value} label={label} />
+      </div>
+      {html ? (
+        <div tabIndex={0} role="region" aria-label={label} className="orbit-highlight max-h-96 overflow-auto text-xs leading-6" dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <pre tabIndex={0} aria-label={label} className="max-h-96 overflow-auto p-4 font-mono text-xs leading-6 text-foreground"><code>{value}</code></pre>
+      )}
+    </div>
+  );
+}
+
+function describe(param: ParamDef) {
+  if (param.control === "slider") return `${param.min}–${param.max}${param.unit ?? ""}`;
+  if (param.control === "select") return param.options.join(", ");
+  return "—";
+}

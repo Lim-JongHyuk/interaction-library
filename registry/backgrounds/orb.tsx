@@ -18,9 +18,12 @@ export interface OrbProps { hue?: number; hoverIntensity?: number; rotateOnHover
 export function Orb({ hue=0, hoverIntensity=.2, rotateOnHover=true, forceHoverState=false, backgroundColor="#000000", className="" }: OrbProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const props = useRef({ hue,hoverIntensity,rotateOnHover,forceHoverState,backgroundColor });
-  props.current = { hue,hoverIntensity,rotateOnHover,forceHoverState,backgroundColor };
+  useEffect(() => {
+    props.current = { hue, hoverIntensity, rotateOnHover, forceHoverState, backgroundColor };
+  }, [hue, hoverIntensity, rotateOnHover, forceHoverState, backgroundColor]);
   useEffect(() => {
     const host=hostRef.current;if(!host)return;
+    const { hue, hoverIntensity, backgroundColor } = props.current;
     const renderer=new Renderer({alpha:true,premultipliedAlpha:false,dpr:Math.min(window.devicePixelRatio||1,2)}),gl=renderer.gl;
     gl.clearColor(0,0,0,0);Object.assign(gl.canvas.style,{display:"block",width:"100%",height:"100%"});host.appendChild(gl.canvas);
     const program=new Program(gl,{vertex,fragment,uniforms:{uTime:{value:0},uHue:{value:hue},uHover:{value:0},uRotation:{value:0},uHoverIntensity:{value:hoverIntensity},uResolution:{value:new Vec3(1,1,1)},uBackground:{value:hexToVec3(backgroundColor)}}});

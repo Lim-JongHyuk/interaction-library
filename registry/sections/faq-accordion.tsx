@@ -18,7 +18,7 @@ interface FAQItem {
 const DEFAULT_ITEMS: FAQItem[] = [
   {
     question: "How do I install this component?",
-    answer: "Copy the source from the Install tab and drop it into your project — no extra config required.",
+    answer: "Copy the source from the Installation section and drop it into your project — no extra config required.",
   },
   {
     question: "Can I search across both questions and answers?",
@@ -75,16 +75,24 @@ export function FAQAccordion({
     () => new Set(defaultOpenIndex >= 0 ? [defaultOpenIndex] : [])
   );
 
+  const [previousIndex, setPreviousIndex] = useState(defaultOpenIndex);
+  if (previousIndex !== defaultOpenIndex) {
+    setPreviousIndex(defaultOpenIndex);
+    setOpenIds(new Set(defaultOpenIndex >= 0 ? [defaultOpenIndex] : []));
+  } else if (!allowMultipleOpen && openIds.size > 1) {
+    setOpenIds(new Set([...openIds].slice(-1)));
+  }
+
   const transition = reducedMotion ? { duration: 0 } : SPRING_PRESETS[animationSpeed];
 
   const filtered = useMemo(() => {
     const list = items.map((item, index) => ({ ...item, __index: index }));
     const q = query.trim().toLowerCase();
-    if (!q) return list;
+    if (!showSearch || !q) return list;
     return list.filter(
       (item) => item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q)
     );
-  }, [items, query]);
+  }, [items, query, showSearch]);
 
   function toggleItem(id: number) {
     setOpenIds((prev) => {
@@ -140,7 +148,7 @@ export function FAQAccordion({
                   onClick={() => toggleItem(item.__index)}
                   className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold"
                 >
-                  <span>{highlightMatch(item.question, query)}</span>
+                  <span>{highlightMatch(item.question, showSearch ? query : "")}</span>
                   <motion.span
                     animate={{ rotate: isOpen ? 180 : 0 }}
                     transition={transition}
@@ -163,7 +171,7 @@ export function FAQAccordion({
                       className="overflow-hidden"
                     >
                       <p className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground">
-                        {highlightMatch(item.answer, query)}
+                        {highlightMatch(item.answer, showSearch ? query : "")}
                       </p>
                     </motion.div>
                   )}

@@ -12,7 +12,7 @@ export const spec: MotionSpec = {
     { key: "from", label: "From", control: "number", default: 0 },
     { key: "to", label: "To", control: "number", default: 12480 },
     { key: "duration", label: "Duration", control: "slider", min: 0.3, max: 3, step: 0.1, default: 1.2, unit: "s" },
-    { key: "decimals", label: "Decimals", control: "number", min: 0, max: 4, default: 0 },
+    { key: "decimals", label: "Decimals", control: "slider", min: 0, max: 4, step: 1, default: 0 },
   ],
   dependencies: ["motion"],
   variants: ["react-ts-tw"],

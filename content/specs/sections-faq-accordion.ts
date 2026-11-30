@@ -11,7 +11,7 @@ export const spec: MotionSpec = {
   params: [
     { key: "showSearch", label: "Show Search", control: "toggle", default: true },
     { key: "allowMultipleOpen", label: "Multiple Open", control: "toggle", default: false },
-    { key: "defaultOpenIndex", label: "Default Open", control: "number", min: -1, max: 10, default: 0 },
+    { key: "defaultOpenIndex", label: "Default Open", control: "slider", min: -1, max: 3, step: 1, default: 0 },
     {
       key: "animationSpeed",
       label: "Speed",

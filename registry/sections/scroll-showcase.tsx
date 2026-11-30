@@ -129,7 +129,8 @@ function stepRange(index: number, total: number): [number, number, number, numbe
   const start = index / total;
   const end = (index + 1) / total;
   const fade = Math.min(0.4 / total, 0.12);
-  // 입력 구간이 겹치지 않도록 clamp 없이 반환 (음수/1 초과 입력은 useTransform이 알아서 처리)
+  // Native scroll timelines require keyframe offsets within [0, 1].
+  if (index === 0) return [0, fade, end - fade, end];
   return [start - fade, start, end - fade, end];
 }
 
