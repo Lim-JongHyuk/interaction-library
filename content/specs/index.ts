@@ -1,4 +1,7 @@
 import type { MotionSpec } from "@/lib/spec";
+import copyTicket from "./buttons-copy-ticket";
+import rankShift from "./data-rank-shift";
+import frameScrubber from "./embeds-frame-scrubber";
 import GuillocheBanknote from "./backgrounds-guilloche-banknote";
 import TidalCaustics from "./backgrounds-tidal-caustics";
 import SolarLimb from "./backgrounds-solar-limb";
@@ -155,6 +158,9 @@ import pixelBlast from "./backgrounds-pixel-blast";
  * load-specs.ts가 인식한다 (Turbopack 정적 분석과 호환되는 방식).
  */
 export const allSpecs: MotionSpec[] = [
+  copyTicket,
+  rankShift,
+  frameScrubber,
   GuillocheBanknote,
   TidalCaustics,
   SolarLimb,

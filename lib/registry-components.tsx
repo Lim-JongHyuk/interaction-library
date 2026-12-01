@@ -9,6 +9,9 @@ function preview<T extends object>(load: () => Promise<ComponentType<T>>) {
 }
 
 export const registryComponents: Record<string, ReturnType<typeof preview>> = {
+  "buttons/copy-ticket": preview(() => import("@/registry/buttons/copy-ticket").then((module) => module.CopyTicket)),
+  "data/rank-shift": preview(() => import("@/registry/data/rank-shift").then((module) => module.RankShift)),
+  "embeds/frame-scrubber": preview(() => import("@/registry/embeds/frame-scrubber").then((module) => module.FrameScrubber)),
   "backgrounds/guilloche-banknote": preview(() => import("@/registry/backgrounds/guilloche-banknote").then((module) => module.GuillocheBanknote)),
   "backgrounds/tidal-caustics": preview(() => import("@/registry/backgrounds/tidal-caustics").then((module) => module.TidalCaustics)),
   "backgrounds/solar-limb": preview(() => import("@/registry/backgrounds/solar-limb").then((module) => module.SolarLimb)),
