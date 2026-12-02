@@ -9,6 +9,15 @@ function preview<T extends object>(load: () => Promise<ComponentType<T>>) {
 }
 
 export const registryComponents: Record<string, ReturnType<typeof preview>> = {
+  "cms/print-lightbox": preview(() => import("@/registry/cms/print-lightbox").then((module) => module.PrintLightbox)),
+  "backgrounds/wind-atlas": preview(() => import("@/registry/backgrounds/wind-atlas").then((module) => module.WindAtlas)),
+  "forms/detent-dial": preview(() => import("@/registry/forms/detent-dial").then((module) => module.DetentDial)),
+  "typography/type-cylinder": preview(() => import("@/registry/typography/type-cylinder").then((module) => module.TypeCylinder)),
+  "utilities/inspection-loupe": preview(() => import("@/registry/utilities/inspection-loupe").then((module) => module.InspectionLoupe)),
+  "buttons/slide-latch": preview(() => import("@/registry/buttons/slide-latch").then((module) => module.SlideLatch)),
+  "data/flow-ribbons": preview(() => import("@/registry/data/flow-ribbons").then((module) => module.FlowRibbons)),
+  "backgrounds/chladni-plate": preview(() => import("@/registry/backgrounds/chladni-plate").then((module) => module.ChladniPlate)),
+  "navigation/chapter-rail": preview(() => import("@/registry/navigation/chapter-rail").then((module) => module.ChapterRail)),
   "buttons/copy-ticket": preview(() => import("@/registry/buttons/copy-ticket").then((module) => module.CopyTicket)),
   "data/rank-shift": preview(() => import("@/registry/data/rank-shift").then((module) => module.RankShift)),
   "embeds/frame-scrubber": preview(() => import("@/registry/embeds/frame-scrubber").then((module) => module.FrameScrubber)),

@@ -1,4 +1,13 @@
 import type { MotionSpec } from "@/lib/spec";
+import printLightbox from "./cms-print-lightbox";
+import windAtlas from "./backgrounds-wind-atlas";
+import detentDial from "./forms-detent-dial";
+import typeCylinder from "./typography-type-cylinder";
+import inspectionLoupe from "./utilities-inspection-loupe";
+import slideLatch from "./buttons-slide-latch";
+import flowRibbons from "./data-flow-ribbons";
+import chladniPlate from "./backgrounds-chladni-plate";
+import chapterRail from "./navigation-chapter-rail";
 import copyTicket from "./buttons-copy-ticket";
 import rankShift from "./data-rank-shift";
 import frameScrubber from "./embeds-frame-scrubber";
@@ -158,6 +167,15 @@ import pixelBlast from "./backgrounds-pixel-blast";
  * load-specs.ts가 인식한다 (Turbopack 정적 분석과 호환되는 방식).
  */
 export const allSpecs: MotionSpec[] = [
+  printLightbox,
+  windAtlas,
+  detentDial,
+  typeCylinder,
+  inspectionLoupe,
+  slideLatch,
+  flowRibbons,
+  chladniPlate,
+  chapterRail,
   copyTicket,
   rankShift,
   frameScrubber,
