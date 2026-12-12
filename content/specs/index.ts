@@ -1,3 +1,29 @@
+import ribbonKnot from "./interaction-ribbon-knot";
+import tidalSun from "./backgrounds-tidal-sun";
+import helixStack from "./interaction-helix-stack";
+import polarVeil from "./backgrounds-polar-veil";
+import particleLoom from "./interaction-particle-loom";
+import flutedLight from "./backgrounds-fluted-light";
+import porcelainBloom from "./interaction-porcelain-bloom";
+import solarLimb from "./backgrounds-solar-limb";
+import waveDistrict from "./interaction-wave-district";
+import inkAtlas from "./backgrounds-ink-atlas";
+import clockworkOrbit from "./interaction-clockwork-orbit";
+import lagoonFloor from "./backgrounds-lagoon-floor";
+import pendulumChoir from "./interaction-pendulum-choir";
+import silkCurrent from "./backgrounds-silk-current";
+import springLattice from "./interaction-spring-lattice";
+import vectorValley from "./backgrounds-vector-valley";
+import paperTurbine from "./interaction-paper-turbine";
+import opalFilm from "./backgrounds-opal-film";
+import magneticShell from "./interaction-magnetic-shell";
+import photonRun from "./backgrounds-photon-run";
+import shutterReveal from "./interaction-shutter-reveal";
+import shatterLogo from "./interaction-shatter-logo";
+import iridescentLogo3D from "./interaction-iridescent-logo-3d";
+import confidentialFolder from "./interaction-confidential-folder";
+import orbitAvatars from "./data-orbit-avatars";
+import animatedBeam from "./backgrounds-animated-beam";
 import type { MotionSpec } from "@/lib/spec";
 import fadeUp from "./text-fade-up";
 import blurIn from "./text-blur-in";
@@ -105,6 +131,32 @@ import pixelBlast from "./backgrounds-pixel-blast";
  * load-specs.ts가 인식한다 (Turbopack 정적 분석과 호환되는 방식).
  */
 export const allSpecs: MotionSpec[] = [
+  ribbonKnot,
+  tidalSun,
+  helixStack,
+  polarVeil,
+  particleLoom,
+  flutedLight,
+  porcelainBloom,
+  solarLimb,
+  waveDistrict,
+  inkAtlas,
+  clockworkOrbit,
+  lagoonFloor,
+  pendulumChoir,
+  silkCurrent,
+  springLattice,
+  vectorValley,
+  paperTurbine,
+  opalFilm,
+  magneticShell,
+  photonRun,
+  shutterReveal,
+  shatterLogo,
+  iridescentLogo3D,
+  confidentialFolder,
+  orbitAvatars,
+  animatedBeam,
   fadeUp,
   blurIn,
   typewriter,

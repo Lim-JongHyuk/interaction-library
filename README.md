@@ -2,7 +2,10 @@
 
 **Motion, defined.** — 움직임을 스펙으로 정의하고, 라이브로 미리보고, copy 한 번 또는 CLI로 설치하는 오픈 모션 컴포넌트 갤러리.
 
-71개 컴포넌트 · 13개 카테고리 (Typography, Interaction, Backgrounds, Carousels, Data, Sections …)
+126개 등록 컴포넌트 · 13개 카테고리 (Typography, Interaction, Backgrounds, Carousels, Data, Sections …)
+
+카탈로그의 `#kinetic` 태그(`/components?tag=kinetic`)로 배경 10개와 Three.js 인터랙션 10개를 모아 볼 수 있다.
+이 모션들은 WebGL 2를 사용하며, 지원하지 않는 환경에서는 정적인 그라데이션을 표시한다.
 
 ## 특징
 

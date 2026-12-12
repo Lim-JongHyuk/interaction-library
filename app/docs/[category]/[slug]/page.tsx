@@ -1,9 +1,7 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSpec, loadSpecs } from "@/lib/load-specs";
-import { highlightTsx } from "@/lib/highlight";
+import { buildRegistryItem } from "@/lib/build-registry";
 import { DetailView } from "@/components/studio/detail-view";
 
 export function generateStaticParams() {
@@ -35,15 +33,6 @@ export default async function ComponentDetailPage({
   const spec = getSpec(category, slug);
   if (!spec) notFound();
 
-  const sourcePath = path.join(process.cwd(), "registry", category, `${slug}.tsx`);
-  let source = "";
-  let sourceHtml: string | null = null;
-  try {
-    source = await readFile(sourcePath, "utf-8");
-    sourceHtml = await highlightTsx(source);
-  } catch {
-    source = "// 소스가 아직 준비되지 않았습니다.";
-  }
-
-  return <DetailView spec={spec} source={source} sourceHtml={sourceHtml} />;
+  const { files, dependencies, devDependencies } = buildRegistryItem(spec);
+  return <DetailView key={`${category}/${slug}`} spec={spec} source={files[0].content} supportingFiles={files.slice(1)} dependencies={dependencies} devDependencies={devDependencies} />;
 }
